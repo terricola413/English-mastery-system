@@ -40,6 +40,17 @@ describe('content integrity', () => {
   it('grammar topics reference existing vocabulary', () => {
     for (const t of GRAMMAR) for (const id of t.vocabIds) expect(VOCAB_BY_ID.has(id), `${t.id} → ${id}`).toBe(true)
   })
+  it('grammar curriculum is complete and error tags point to real topics', () => {
+    expect(GRAMMAR.length).toBe(15)
+    expect(new Set(GRAMMAR.map((t) => t.id)).size).toBe(GRAMMAR.length)
+    const ids = new Set(GRAMMAR.map((t) => t.id))
+    for (const [tag, v] of Object.entries(ERROR_TAGS)) if (v.topic) expect(ids.has(v.topic), tag).toBe(true)
+    for (const t of GRAMMAR) {
+      expect(t.practice.length, t.id).toBeGreaterThanOrEqual(5)
+      expect(t.check.length, t.id).toBeGreaterThanOrEqual(4)
+      expect(t.sayIt.length, t.id).toBeGreaterThanOrEqual(3)
+    }
+  })
   it('listening gaps, glossary and shadow lines point to real text', () => {
     for (const l of LISTENING) {
       for (const g of l.gaps) expect(l.lines[g.line]?.text, `${l.id} gap`).toContain(g.text)

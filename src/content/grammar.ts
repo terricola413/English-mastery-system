@@ -1,11 +1,12 @@
 import type { GrammarTopic } from './types'
+import { G_CONDITIONALS, G_CONNECTORS, G_MODALS, G_PASSIVE, G_PAST_CONTINUOUS, G_PREPOSITIONS, G_RELATIVE, G_REPORTED } from './grammar2'
 
 /**
  * Grammar topics in curriculum order. Each one follows the 8-part structure:
  * explanation (ES), structure, translated examples, usage, common errors,
  * construction exercises, application (sayIt / production) and evaluation (check).
  */
-export const GRAMMAR: GrammarTopic[] = [
+const GRAMMAR_1: GrammarTopic[] = [
   {
     id: 'g-present-simple',
     title: 'Present Simple',
@@ -414,23 +415,35 @@ export const GRAMMAR: GrammarTopic[] = [
   },
 ]
 
+const BY_ID = new Map(
+  [...GRAMMAR_1, G_PREPOSITIONS, G_PAST_CONTINUOUS, G_MODALS, G_CONNECTORS, G_CONDITIONALS, G_PASSIVE, G_RELATIVE, G_REPORTED].map((t) => [t.id, t]),
+)
+
+/** Curriculum order: the planner teaches the first non-mastered topic within reach. */
+const ORDER = [
+  'g-present-simple',
+  'g-questions',
+  'g-present-continuous',
+  'g-past-simple',
+  'g-comparatives',
+  'g-future',
+  'g-prepositions',
+  'g-past-continuous',
+  'g-present-perfect',
+  'g-modals',
+  'g-connectors',
+  'g-conditionals',
+  'g-passive',
+  'g-relative',
+  'g-reported',
+]
+
+export const GRAMMAR: GrammarTopic[] = ORDER.map((id) => BY_ID.get(id)!)
+
 export const GRAMMAR_BY_ID = new Map(GRAMMAR.map((g) => [g.id, g]))
 
-/** Full curriculum, including topics whose content arrives in later stages. */
-export const GRAMMAR_ROADMAP: { title: string; level: string; id?: string }[] = [
-  { title: 'Present Simple', level: 'A2', id: 'g-present-simple' },
-  { title: 'Question Structures', level: 'A2', id: 'g-questions' },
-  { title: 'Present Continuous', level: 'A2', id: 'g-present-continuous' },
-  { title: 'Past Simple', level: 'A2', id: 'g-past-simple' },
-  { title: 'Comparatives and Superlatives', level: 'A2', id: 'g-comparatives' },
-  { title: 'Future: going to & will', level: 'A2+', id: 'g-future' },
-  { title: 'Prepositions (time & place)', level: 'A2+' },
-  { title: 'Past Continuous', level: 'A2+' },
-  { title: 'Present Perfect', level: 'B1', id: 'g-present-perfect' },
-  { title: 'Modal Verbs', level: 'B1' },
-  { title: 'Connectors', level: 'B1' },
-  { title: 'Conditionals (0, 1, 2)', level: 'B1' },
-  { title: 'Passive Voice', level: 'B1+' },
-  { title: 'Relative Clauses', level: 'B1+' },
-  { title: 'Reported Speech', level: 'B2' },
-]
+export const GRAMMAR_ROADMAP: { title: string; level: string; id?: string }[] = GRAMMAR.map((t) => ({
+  title: t.title,
+  level: t.level,
+  id: t.id,
+}))
