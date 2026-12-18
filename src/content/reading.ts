@@ -1,6 +1,7 @@
+import { READING_2 } from './reading2'
 import type { ReadingItem } from './types'
 
-export const READING: ReadingItem[] = [
+const READING_1: ReadingItem[] = [
   {
     id: 'r-routine',
     title: "Andrés's busy week",
@@ -95,5 +96,7 @@ export const READING: ReadingItem[] = [
     summaryPrompt: 'Do you prefer working from home or at the office? Write 3 sentences with "because" and "however".',
   },
 ]
+
+export const READING: ReadingItem[] = [...READING_1, ...READING_2]
 
 export const READING_BY_ID = new Map(READING.map((r) => [r.id, r]))

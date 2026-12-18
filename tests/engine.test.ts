@@ -144,3 +144,18 @@ describe('voice selection', async () => {
     setPreferredVoices({})
   })
 })
+
+describe('new words', async () => {
+  const { pickNewWords } = await import('../src/engine/newWords')
+  const { VOCAB } = await import('../src/content/vocab')
+  it('introduces unknown words near the learner level from different topics', () => {
+    const known = new Set(VOCAB.slice(0, 10).map((v) => v.id))
+    const picked = pickNewWords(VOCAB, known, 30, 4)
+    expect(picked).toHaveLength(4)
+    for (const p of picked) {
+      expect(known.has(p.id)).toBe(false)
+      expect(['A1', 'A2', 'A2+']).toContain(p.level)
+    }
+    expect(new Set(picked.map((p) => p.topic)).size).toBe(4)
+  })
+})

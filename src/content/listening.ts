@@ -1,10 +1,11 @@
+import { LISTENING_2 } from './listening2'
 import type { ListeningItem } from './types'
 
 /**
  * Dialogues are spoken with the device's speech synthesis, one voice per speaker
  * (accent chosen per speaker when the device has that voice installed).
  */
-export const LISTENING: ListeningItem[] = [
+const LISTENING_1: ListeningItem[] = [
   {
     id: 'l-cafe',
     title: 'At the café',
@@ -212,5 +213,7 @@ export const LISTENING: ListeningItem[] = [
     shadow: [1, 3, 7],
   },
 ]
+
+export const LISTENING: ListeningItem[] = [...LISTENING_1, ...LISTENING_2]
 
 export const LISTENING_BY_ID = new Map(LISTENING.map((l) => [l.id, l]))

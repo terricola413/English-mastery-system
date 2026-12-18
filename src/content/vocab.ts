@@ -1,6 +1,9 @@
 import type { VocabItem } from './types'
+import { VOCAB_2 } from './vocab2'
+import { VOCAB_3 } from './vocab3'
+import { VOCAB_4 } from './vocab4'
 
-export const VOCAB: VocabItem[] = [
+const VOCAB_1: VocabItem[] = [
   // ——— Restaurante y comida ———
   {
     id: 'v-order', en: 'order', es: 'pedir (comida/bebida)', type: 'word', level: 'A2', topic: 'Restaurante',
@@ -462,5 +465,7 @@ export const VOCAB: VocabItem[] = [
     gap: 'realized',
   },
 ]
+
+export const VOCAB: VocabItem[] = [...VOCAB_1, ...VOCAB_2, ...VOCAB_3, ...VOCAB_4]
 
 export const VOCAB_BY_ID = new Map(VOCAB.map((v) => [v.id, v]))

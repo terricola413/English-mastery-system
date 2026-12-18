@@ -45,8 +45,8 @@ export function VocabCard({ v }: { v: VocabItem }) {
         {[
           { k: '+', t: v.affirmative },
           { k: '?', t: v.interrogative },
-          ...(v.negative ? [{ k: '−', t: v.negative }] : []),
-        ].map((e) => (
+          { k: '−', t: v.negative ?? '' },
+        ].filter((e) => e.t).map((e) => (
           <div key={e.k} className="flex items-center gap-2 rounded-lg bg-zinc-50 px-3 py-2 dark:bg-zinc-800/60">
             <span className="w-4 text-center text-sm font-semibold text-zinc-400">{e.k}</span>
             <span className="flex-1 text-[15px]">{e.t}</span>

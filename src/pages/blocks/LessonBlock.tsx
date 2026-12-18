@@ -7,13 +7,16 @@ import { Badge, Button, Card, Notice, cx } from '../../components/ui'
 import { tagLabel } from '../../content/errorTags'
 import { GRAMMAR_BY_ID } from '../../content/grammar'
 import type { Exercise } from '../../content/types'
-import { VOCAB_BY_ID } from '../../content/vocab'
+import { VOCAB, VOCAB_BY_ID } from '../../content/vocab'
+import { pickNewWords } from '../../engine/newWords'
+import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../db/db'
-import { addVocabCard, recordTopic } from '../../db/repo'
+import { addVocabCard, getSkills, recordTopic } from '../../db/repo'
 import type { BlockProps } from './types'
 
 const STEPS = ['Objetivo y explicación', 'Ejemplos en contexto', 'Vocabulario nuevo', 'Comprensión', 'Práctica', 'Producción propia', 'Corrección', 'Evaluación final']
 const PASS = 0.8
+const NEW_WORDS = 4
 
 export function LessonBlock({ block, sessionId, onComplete }: BlockProps) {
   const t = GRAMMAR_BY_ID.get(block.contentId!)!
@@ -24,7 +27,16 @@ export function LessonBlock({ block, sessionId, onComplete }: BlockProps) {
   const [finalScore, setFinalScore] = useState<number | null>(null)
   const practice = useRef<{ ex: Exercise; r: ExerciseResult }[]>([])
   const next = () => setStep((s) => s + 1)
-  const vocab = t.vocabIds.map((id) => VOCAB_BY_ID.get(id)!).filter(Boolean)
+  const topicVocab = t.vocabIds.map((id) => VOCAB_BY_ID.get(id)!).filter(Boolean)
+  // Plus a few new words from the vocabulary bank (chosen once when the lesson opens)
+  const extra = useLiveQuery(async () => {
+    const [cards, skills] = await Promise.all([db.cards.toArray(), getSkills()])
+    const known = new Set(cards.filter((c) => c.kind === 'vocab').map((c) => c.ref))
+    return pickNewWords(VOCAB, known, skills.vocabulary.rating, NEW_WORDS, t.vocabIds)
+  }, [t.id])
+  const frozen = useRef<typeof topicVocab | null>(null)
+  if (extra && !frozen.current) frozen.current = [...topicVocab, ...extra]
+  const vocab = frozen.current ?? topicVocab
 
   return (
     <div className="space-y-4">
@@ -106,7 +118,7 @@ export function LessonBlock({ block, sessionId, onComplete }: BlockProps) {
       {step === 2 && (
         <div className="space-y-3">
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            Estas expresiones entran a tu repaso espaciado al continuar. Lee los ejemplos en voz alta.
+            Vocabulario del tema y palabras nuevas para tu nivel. Entran a tu repaso espaciado al continuar. Lee los ejemplos en voz alta.
           </p>
           {vocab.map((v) => (
             <VocabCard key={v.id} v={v} />
