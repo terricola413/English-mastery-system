@@ -29,20 +29,53 @@ export function englishVoices(voices: SpeechSynthesisVoice[]) {
   return voices.filter((v) => v.lang.replace('_', '-').toLowerCase().startsWith('en'))
 }
 
-/** Best voice for an accent; falls back to any English voice. Two speakers get different voices when possible. */
-export function pickVoice(voices: SpeechSynthesisVoice[], accent: Accent, avoid?: string): SpeechSynthesisVoice | undefined {
-  const en = englishVoices(voices)
+/** macOS/iOS novelty and very low-quality voices that sound robotic. */
+const NOVELTY = /\b(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|ralph|fred|junior|kathy|grandma|grandpa|rocko|shelley|flo|eddy|reed|sandy)\b/i
+
+/** Natural-sounding voices commonly installed on Apple, Google and Microsoft devices. */
+const GOOD = /(ava|samantha|allison|susan|zoe|evan|nathan|tom|joelle|noelle|daniel|kate|serena|arthur|martha|oliver|karen|lee|matilda|rishi|veena|google|natural|neural|aria|jenny|guy|libby|sonia|ryan|natasha|william)/i
+
+/** Higher score = better sounding. */
+export function voiceScore(v: SpeechSynthesisVoice): number {
+  let s = 0
+  if (NOVELTY.test(v.name)) s -= 100
+  if (/premium/i.test(v.name)) s += 40
+  if (/enhanced|natural|neural/i.test(v.name)) s += 30
+  if (GOOD.test(v.name)) s += 15
+  if (/compact|eloquence/i.test(v.name)) s -= 10
+  if (v.localService) s += 2
+  return s
+}
+
+/** English voices without novelty voices, best first. */
+export function usableVoices(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice[] {
+  return englishVoices(voices)
+    .filter((v) => !NOVELTY.test(v.name))
+    .sort((a, b) => voiceScore(b) - voiceScore(a))
+}
+
+/** Voices the learner picked in Settings, by accent (voice name). */
+let preferred: Partial<Record<Accent, string>> = {}
+export function setPreferredVoices(p: Partial<Record<Accent, string>> | undefined) {
+  preferred = p ?? {}
+}
+
+export function voicesForAccent(voices: SpeechSynthesisVoice[], accent: Accent) {
   const norm = (l: string) => l.replace('_', '-').toLowerCase()
-  const same = en.filter((v) => norm(v.lang) === accent.toLowerCase())
-  const pool = same.length ? same : en
-  const preferred = pool.filter((v) => v.name !== avoid)
-  const list = preferred.length ? preferred : pool
-  // Prefer higher-quality local voices when the platform labels them
-  return list.find((v) => /enhanced|premium|natural/i.test(v.name)) ?? list.find((v) => v.localService) ?? list[0]
+  return usableVoices(voices).filter((v) => norm(v.lang) === accent.toLowerCase())
+}
+
+/** Best voice for an accent; falls back to the best English voice. Two speakers get different voices when possible. */
+export function pickVoice(voices: SpeechSynthesisVoice[], accent: Accent, avoid?: string): SpeechSynthesisVoice | undefined {
+  const chosen = preferred[accent] && voices.find((v) => v.name === preferred[accent])
+  if (chosen && chosen.name !== avoid) return chosen
+  const same = voicesForAccent(voices, accent)
+  const pool = same.length ? same : usableVoices(voices)
+  return pool.find((v) => v.name !== avoid) ?? pool[0]
 }
 
 export function hasAccent(voices: SpeechSynthesisVoice[], accent: Accent) {
-  return englishVoices(voices).some((v) => v.lang.replace('_', '-').toLowerCase() === accent.toLowerCase())
+  return voicesForAccent(voices, accent).length > 0
 }
 
 export interface SpeakOpts {

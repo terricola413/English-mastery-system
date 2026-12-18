@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { Accent } from '../../content/types'
 import { checkAnswer, speechMatch } from '../../engine/answer'
-import { listenOnce, sttErrorMessage, sttSupported } from '../../speech/stt'
+import { isIos, listenOnce, sttErrorMessage, sttSupported } from '../../speech/stt'
 import { speak, ttsSupported } from '../../speech/tts'
 import { Button, Notice, cx } from '../ui'
 import { SpeakButton } from './SpeakButton'
@@ -15,9 +15,106 @@ function MicIcon() {
   )
 }
 
+/** Where the spoken answer comes from: the browser's recognition or the phone keyboard's dictation. */
+type InputMode = 'mic' | 'dictation'
+
+function defaultMode(): InputMode {
+  return sttSupported() ? 'mic' : 'dictation'
+}
+
+/** Tap to start, tap to finish. Shows what is being recognized live. */
+function Recorder({ onResult, label }: { onResult: (alts: string[]) => void; label: string }) {
+  const [state, setState] = useState<'idle' | 'starting' | 'listening'>('idle')
+  const [partial, setPartial] = useState('')
+  const [err, setErr] = useState<string | null>(null)
+  const handle = useRef<{ stop: () => void } | null>(null)
+
+  async function start() {
+    setErr(null)
+    setPartial('')
+    setState('starting')
+    const h = listenOnce({ onPartial: setPartial, onAudioStart: () => setState('listening') })
+    handle.current = h
+    try {
+      const alts = await h.result
+      if (!alts.length || !alts[0].trim()) setErr(sttErrorMessage('no-speech'))
+      else onResult(alts)
+    } catch (e) {
+      setErr(sttErrorMessage((e as Error).message))
+    } finally {
+      setState('idle')
+      handle.current = null
+    }
+  }
+
+  return (
+    <div className="space-y-2">
+      {state === 'idle' ? (
+        <Button full variant="secondary" onClick={start}>
+          <MicIcon /> {label}
+        </Button>
+      ) : (
+        <Button full variant="danger" onClick={() => handle.current?.stop()}>
+          <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-white" />
+          {state === 'starting' ? 'Activando micrófono…' : 'Te escucho · toca para terminar'}
+        </Button>
+      )}
+      {state !== 'idle' && (
+        <p className="min-h-6 rounded-lg bg-zinc-50 px-3 py-2 text-sm text-zinc-600 dark:bg-zinc-800/60 dark:text-zinc-300">
+          {partial || (state === 'listening' ? 'Habla ahora…' : 'Espera un segundo…')}
+        </p>
+      )}
+      {err && <Notice tone="amber">{err}</Notice>}
+    </div>
+  )
+}
+
+/** Keyboard dictation: tap the 🎤 key on the phone keyboard and speak. Works in installed iPhone apps. */
+function DictationInput({ onSubmit, placeholder, hint = true }: { onSubmit: (t: string) => void; placeholder: string; hint?: boolean }) {
+  const [text, setText] = useState('')
+  return (
+    <form
+      className="space-y-2"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (text.trim()) onSubmit(text)
+      }}
+    >
+      {hint && (
+        <p className="text-xs text-zinc-500">
+          Toca el campo y luego el micrófono 🎤 del teclado{isIos() ? ' (abajo a la derecha)' : ''}. Habla en inglés y toca OK.
+        </p>
+      )}
+      <div className="flex gap-2">
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          autoCapitalize="off"
+          autoCorrect="off"
+          lang="en"
+          className="min-w-0 flex-1 rounded-xl bg-white px-4 py-3 text-[16px] ring-1 ring-zinc-200 outline-none focus:ring-2 focus:ring-accent-500 dark:bg-zinc-900 dark:ring-zinc-700"
+          placeholder={placeholder}
+        />
+        <Button type="submit" disabled={!text.trim()}>
+          OK
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+function ModeSwitch({ mode, setMode }: { mode: InputMode; setMode: (m: InputMode) => void }) {
+  if (!sttSupported()) return null
+  return (
+    <button className="text-left text-sm text-zinc-500 underline" onClick={() => setMode(mode === 'mic' ? 'dictation' : 'mic')}>
+      {mode === 'mic' ? '¿El micrófono no te detecta? Usa el dictado del teclado' : 'Volver al botón de grabar'}
+    </button>
+  )
+}
+
 /**
- * Shadowing: listen → repeat. With speech recognition, words are compared one by one.
- * Without it, the learner self-rates honestly (and no pronunciation score is recorded).
+ * Shadowing: listen → repeat. The repetition is compared word by word using the
+ * browser's recognition or keyboard dictation; otherwise the learner self-rates.
  */
 export function Shadow({
   text,
@@ -28,48 +125,35 @@ export function Shadow({
   text: string
   es?: string
   accent?: Accent
-  /** score is null when there was no speech recognition (self-rated only). */
+  /** score is null when nothing could be measured (self-rated only). */
   onDone: (score: number | null, selfRating?: number) => void
 }) {
-  const [listening, setListening] = useState(false)
+  const [mode, setMode] = useState<InputMode>(defaultMode)
   const [res, setRes] = useState<ReturnType<typeof speechMatch> | null>(null)
-  const [err, setErr] = useState<string | null>(null)
   const [heard, setHeard] = useState('')
+  const [tries, setTries] = useState(0)
   const [showText, setShowText] = useState(true)
-  const stt = sttSupported()
+  const [selfRate, setSelfRate] = useState(false)
 
-  async function record() {
-    setErr(null)
-    setListening(true)
-    try {
-      const alts = await listenOnce('en-US').result
-      const best = alts.map((a) => ({ a, m: speechMatch(a, text) })).sort((x, y) => y.m.score - x.m.score)[0]
-      if (!best) setErr(sttErrorMessage('no-speech'))
-      else {
-        setHeard(best.a)
-        setRes(best.m)
-      }
-    } catch (e) {
-      setErr(sttErrorMessage((e as Error).message))
-    } finally {
-      setListening(false)
-    }
+  function evaluate(alts: string[]) {
+    const best = alts.map((a) => ({ a, m: speechMatch(a, text) })).sort((x, y) => y.m.score - x.m.score)[0]
+    setHeard(best.a)
+    setRes(best.m)
+    setTries((t) => t + 1)
   }
 
   return (
     <div className="space-y-4">
       <div className="rounded-xl bg-white p-4 ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
-        <div className="flex items-start justify-between gap-3">
-          <p className={cx('text-lg font-medium leading-snug', !showText && 'blur-sm select-none')}>
-            {res
-              ? res.words.map((w, i) => (
-                  <span key={i} className={w.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 underline decoration-dotted dark:text-rose-400'}>
-                    {w.w}{' '}
-                  </span>
-                ))
-              : text}
-          </p>
-        </div>
+        <p className={cx('text-lg font-medium leading-snug', !showText && 'blur-sm select-none')}>
+          {res
+            ? res.words.map((w, i) => (
+                <span key={i} className={w.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 underline decoration-dotted dark:text-rose-400'}>
+                  {w.w}{' '}
+                </span>
+              ))
+            : text}
+        </p>
         {es && <p className="mt-1 text-sm text-zinc-500">{es}</p>}
         <div className="mt-3 flex flex-wrap gap-2">
           <SpeakButton text={text} accent={accent} rate={0.8} label="Lento" />
@@ -82,38 +166,39 @@ export function Shadow({
       <p className="text-sm text-zinc-500">
         Escucha y repite en voz alta imitando ritmo, entonación y las palabras que se unen. Repite varias veces si lo necesitas.
       </p>
-      {stt ? (
+
+      {selfRate ? (
+        <div className="space-y-2">
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">Repite en voz alta y evalúate con honestidad:</p>
+          <div className="grid grid-cols-3 gap-2">
+            <Button variant="secondary" onClick={() => onDone(null, 0)}>Me costó</Button>
+            <Button variant="secondary" onClick={() => onDone(null, 1)}>Casi</Button>
+            <Button variant="secondary" onClick={() => onDone(null, 2)}>Lo logré</Button>
+          </div>
+        </div>
+      ) : (
         <div className="space-y-3">
-          <Button full variant={listening ? 'danger' : 'secondary'} onClick={record} disabled={listening}>
-            <MicIcon /> {listening ? 'Escuchando… habla ahora' : res ? 'Intentar otra vez' : 'Grabar mi repetición'}
-          </Button>
-          {err && <Notice tone="amber">{err}</Notice>}
+          {mode === 'mic' ? (
+            <Recorder key={tries} label={res ? 'Intentar otra vez' : 'Grabar mi repetición'} onResult={evaluate} />
+          ) : (
+            <DictationInput key={tries} placeholder="Dicta la frase aquí" onSubmit={(t) => evaluate([t])} />
+          )}
+          <ModeSwitch mode={mode} setMode={setMode} />
           {res && (
             <Notice tone={res.score >= 0.8 ? 'accent' : 'amber'}>
-              Coincidencia: <strong>{Math.round(res.score * 100)}%</strong> de las palabras reconocidas. Escuché: “{heard}”.
+              Coincidencia: <strong>{Math.round(res.score * 100)}%</strong> de las palabras. Se entendió: “{heard}”.
               <span className="mt-1 block text-xs opacity-80">
                 Es una aproximación del reconocimiento de voz, no una evaluación fonética exacta.
               </span>
             </Notice>
           )}
           <div className="flex gap-2">
-            <Button variant="ghost" onClick={() => onDone(null, 1)}>
-              Saltar
+            <Button variant="ghost" onClick={() => setSelfRate(true)}>
+              No puedo grabar
             </Button>
             <Button className="flex-1" disabled={!res} onClick={() => onDone(res!.score)}>
               Continuar
             </Button>
-          </div>
-        </div>
-      ) : (
-        <div className="space-y-2">
-          <Notice>
-            Tu navegador no ofrece reconocimiento de voz, así que no puedo medir tu pronunciación. Repite en voz alta y evalúate con honestidad:
-          </Notice>
-          <div className="grid grid-cols-3 gap-2">
-            <Button variant="secondary" onClick={() => onDone(null, 0)}>Me costó</Button>
-            <Button variant="secondary" onClick={() => onDone(null, 1)}>Casi</Button>
-            <Button variant="secondary" onClick={() => onDone(null, 2)}>Lo logré</Button>
           </div>
         </div>
       )}
@@ -121,7 +206,7 @@ export function Shadow({
   )
 }
 
-/** Spanish prompt → say it in English (speech or typing). */
+/** Spanish prompt → say it in English (microphone, keyboard dictation or typing). */
 export function SayIt({
   es,
   answers,
@@ -131,29 +216,12 @@ export function SayIt({
   answers: string[]
   onDone: (r: { correct: boolean; given: string; mode: 'voice' | 'text' }) => void
 }) {
-  const [mode, setMode] = useState<'voice' | 'text'>(sttSupported() ? 'voice' : 'text')
-  const [listening, setListening] = useState(false)
-  const [text, setText] = useState('')
-  const [err, setErr] = useState<string | null>(null)
+  const [mode, setMode] = useState<InputMode | 'text'>(defaultMode)
   const [result, setResult] = useState<{ correct: boolean; given: string } | null>(null)
 
-  async function record() {
-    setErr(null)
-    setListening(true)
-    try {
-      const alts = await listenOnce('en-US').result
-      if (!alts.length) {
-        setErr(sttErrorMessage('no-speech'))
-        return
-      }
-      const ok = alts.find((a) => checkAnswer(a, answers, true).correct)
-      setResult({ correct: !!ok, given: ok ?? alts[0] })
-    } catch (e) {
-      setErr(sttErrorMessage((e as Error).message))
-      setMode('text')
-    } finally {
-      setListening(false)
-    }
+  const judge = (alts: string[]) => {
+    const ok = alts.find((a) => checkAnswer(a, answers, true).correct)
+    setResult({ correct: !!ok, given: ok ?? alts[0] })
   }
 
   return (
@@ -162,38 +230,21 @@ export function SayIt({
         <p className="text-xs uppercase tracking-wide text-zinc-500">Dilo en inglés, sin traducir palabra por palabra</p>
         <p className="mt-1 text-lg font-medium">{es}</p>
       </div>
-      {!result && mode === 'voice' && (
+      {!result && (
         <>
-          <Button full variant={listening ? 'danger' : 'secondary'} onClick={record} disabled={listening}>
-            <MicIcon /> {listening ? 'Escuchando…' : 'Hablar'}
-          </Button>
-          <button className="text-sm text-zinc-500 underline" onClick={() => setMode('text')}>
-            Prefiero escribir
-          </button>
+          {mode === 'mic' && <Recorder label="Hablar" onResult={judge} />}
+          {mode === 'dictation' && <DictationInput placeholder="Dicta tu respuesta" onSubmit={(t) => judge([t])} />}
+          {mode === 'text' && (
+            <DictationInput hint={false} placeholder="Escribe en inglés" onSubmit={(t) => setResult({ correct: checkAnswer(t, answers).correct, given: t })} />
+          )}
+          <div className="flex flex-col items-start gap-1">
+            {mode !== 'text' && <ModeSwitch mode={mode} setMode={setMode} />}
+            <button className="text-sm text-zinc-500 underline" onClick={() => setMode(mode === 'text' ? defaultMode() : 'text')}>
+              {mode === 'text' ? 'Volver a hablar' : 'Prefiero escribir'}
+            </button>
+          </div>
         </>
       )}
-      {!result && mode === 'text' && (
-        <form
-          className="flex gap-2"
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (!text.trim()) return
-            setResult({ correct: checkAnswer(text, answers).correct, given: text })
-          }}
-        >
-          <input
-            autoFocus
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            autoCapitalize="off"
-            autoCorrect="off"
-            className="min-w-0 flex-1 rounded-xl bg-white px-4 py-3 text-[16px] ring-1 ring-zinc-200 outline-none focus:ring-2 focus:ring-accent-500 dark:bg-zinc-900 dark:ring-zinc-700"
-            placeholder="Escribe en inglés"
-          />
-          <Button type="submit">OK</Button>
-        </form>
-      )}
-      {err && <Notice tone="amber">{err}</Notice>}
       {result && (
         <div className="space-y-3">
           <Notice tone={result.correct ? 'accent' : 'rose'}>
@@ -208,7 +259,7 @@ export function SayIt({
               Escuchar la versión natural
             </Button>
           )}
-          <Button full onClick={() => onDone({ ...result, mode })}>
+          <Button full onClick={() => onDone({ ...result, mode: mode === 'text' ? 'text' : 'voice' })}>
             Continuar
           </Button>
         </div>

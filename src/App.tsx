@@ -12,6 +12,7 @@ import SessionRunner from './pages/SessionRunner'
 import Settings from './pages/Settings'
 import Today from './pages/Today'
 import Welcome from './pages/Welcome'
+import { setPreferredVoices } from './speech/tts'
 
 function useTheme(theme: 'system' | 'light' | 'dark' | undefined) {
   useEffect(() => {
@@ -63,6 +64,7 @@ function Shell() {
   const online = useOnline()
   const loc = useLocation()
   useTheme(profile?.theme)
+  useEffect(() => setPreferredVoices(profile?.voices), [profile?.voices])
 
   useEffect(() => {
     void getProfile()

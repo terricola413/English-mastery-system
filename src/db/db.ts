@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie'
-import type { Skill } from '../content/types'
+import type { Accent, Skill } from '../content/types'
 import type { SrsState } from '../engine/srs'
 
 export const SCHEMA_VERSION = 1
@@ -16,6 +16,8 @@ export interface Profile {
   voiceRate: number
   phase: number
   lastBackupAt?: number
+  /** Chosen voice name per accent. */
+  voices?: Partial<Record<Accent, string>>
 }
 
 export interface SkillRow {

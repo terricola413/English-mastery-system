@@ -6,7 +6,7 @@ import { downloadBackup, importData, requestPersistence } from '../db/backup'
 import { resetAll, updateProfile } from '../db/repo'
 import { useProfile } from '../hooks/useData'
 import { sttSupported } from '../speech/stt'
-import { englishVoices, getVoices, hasAccent, speak, ttsSupported } from '../speech/tts'
+import { getVoices, pickVoice, speak, ttsSupported, voiceScore, voicesForAccent } from '../speech/tts'
 
 const ACCENTS: { a: Accent; label: string }[] = [
   { a: 'en-US', label: 'EE. UU.' },
@@ -49,7 +49,6 @@ export default function Settings() {
   }, [])
 
   if (!profile) return null
-  const en = englishVoices(voices)
 
   return (
     <div>
@@ -99,23 +98,49 @@ export default function Settings() {
               />
               <p className="mt-1 text-xs text-zinc-500">Se multiplica por la velocidad de cada ejercicio.</p>
             </div>
-            <div>
-              <p className="mb-1.5 text-sm font-medium">Acentos disponibles en este dispositivo ({en.length} voces en inglés)</p>
-              <div className="grid grid-cols-2 gap-2">
-                {ACCENTS.map(({ a, label }) => (
-                  <Button
-                    key={a}
-                    variant="secondary"
-                    disabled={!hasAccent(voices, a)}
-                    onClick={() => speak("Hi! This is how I sound. Let's practice together.", { accent: a, rate: profile.voiceRate })}
-                  >
-                    {label} {hasAccent(voices, a) ? '▶' : '(no instalado)'}
-                  </Button>
-                ))}
-              </div>
-              <p className="mt-1 text-xs text-zinc-500">
-                En iPhone puedes descargar más voces (incluidas las de mejor calidad) en Ajustes → Accesibilidad → Contenido leído → Voces → Inglés.
-              </p>
+            <div className="space-y-3">
+              <p className="text-sm font-medium">Voz para cada acento</p>
+              {ACCENTS.map(({ a, label }) => {
+                const list = voicesForAccent(voices, a)
+                const current = pickVoice(voices, a)
+                return (
+                  <div key={a}>
+                    <p className="mb-1 text-xs text-zinc-500">{label}</p>
+                    {list.length === 0 ? (
+                      <p className="text-sm text-zinc-400">No instalado: se usará otra voz en inglés.</p>
+                    ) : (
+                      <div className="flex gap-2">
+                        <select
+                          value={current?.name ?? ''}
+                          onChange={(e) => updateProfile({ voices: { ...profile.voices, [a]: e.target.value } })}
+                          className="min-w-0 flex-1 rounded-lg bg-white px-3 py-2 text-[15px] ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-700"
+                        >
+                          {list.map((v) => (
+                            <option key={v.name} value={v.name}>
+                              {v.name}
+                              {voiceScore(v) >= 30 ? ' ★' : ''}
+                            </option>
+                          ))}
+                        </select>
+                        <Button
+                          variant="secondary"
+                          onClick={() =>
+                            speak("Hi! I'm going to help you practice. Let's get started.", { voice: current, rate: profile.voiceRate })
+                          }
+                        >
+                          ▶
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+              <Notice>
+                <strong>¿Voces robóticas?</strong> Descarga voces de alta calidad (gratis) en el iPhone: Ajustes → Accesibilidad → Contenido
+                leído → Voces → Inglés. Elige por ejemplo <em>Ava (Premium)</em> o <em>Zoe (Premium)</em> (EE. UU.), <em>Serena (Premium)</em>{' '}
+                o <em>Daniel (Mejorada)</em> (Reino Unido), <em>Matilda (Premium)</em> (Australia). Después vuelve aquí y selecciónalas. Las
+                marcadas con ★ son de alta calidad.
+              </Notice>
             </div>
           </>
         )}
@@ -189,7 +214,7 @@ export default function Settings() {
 
       <SectionTitle>Acerca de</SectionTitle>
       <Card className="text-sm text-zinc-600 dark:text-zinc-400">
-        English Mastery System v0.2 (Etapa B). Aplicación independiente: funciona sin Claude, sin cuentas y sin conexión (excepto el
+        English Mastery System v0.3 (Etapa B). Aplicación independiente: funciona sin Claude, sin cuentas y sin conexión (excepto el
         reconocimiento de voz). Las funciones con IA son opcionales y aún no están activadas.
       </Card>
     </div>

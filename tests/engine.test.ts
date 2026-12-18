@@ -128,3 +128,19 @@ describe('session planner', () => {
     expect(plan.reduce((a, b) => a + b.minutes, 0)).toBeLessThanOrEqual(28)
   })
 })
+
+describe('voice selection', async () => {
+  const { pickVoice, usableVoices, setPreferredVoices } = await import('../src/speech/tts')
+  const v = (name: string, lang: string, localService = true) => ({ name, lang, localService, default: false, voiceURI: name }) as SpeechSynthesisVoice
+  const voices = [v('Albert', 'en-US'), v('Fred', 'en-US'), v('Samantha', 'en-US'), v('Ava (Premium)', 'en-US'), v('Daniel', 'en-GB'), v('Zarvox', 'en-US')]
+  it('never picks novelty voices and prefers premium ones', () => {
+    expect(usableVoices(voices).map((x) => x.name)).not.toContain('Albert')
+    expect(pickVoice(voices, 'en-US')!.name).toBe('Ava (Premium)')
+    expect(pickVoice(voices, 'en-GB')!.name).toBe('Daniel')
+  })
+  it('respects the learner choice', () => {
+    setPreferredVoices({ 'en-US': 'Samantha' })
+    expect(pickVoice(voices, 'en-US')!.name).toBe('Samantha')
+    setPreferredVoices({})
+  })
+})
