@@ -47,7 +47,7 @@ export default function Today() {
   const week = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
   const daysThisWeek = week.filter((d) => (byDay.get(dayKey(d)) ?? 0) >= STREAK_MIN_SECONDS).length
   const weekSec = week.reduce((a, d) => a + (byDay.get(dayKey(d)) ?? 0), 0)
-  const doneToday = sessions.some((s) => s.endedAt && s.startedAt >= startOfDay(Date.now()))
+  const doneToday = sessions.some((s) => s.endedAt && !s.free && s.startedAt >= startOfDay(Date.now()))
   const backupDue = !profile.lastBackupAt || Date.now() - profile.lastBackupAt > 7 * 86_400_000
   const hasData = sessions.length > 0
 

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { EmsDB, setDb, db } from '../src/db/db'
 import { exportData, importData, validateBackup } from '../src/db/backup'
 import { addVocabCard, dueCards, getSkills, recordAttempt, reviewCard, recordTopic } from '../src/db/repo'
-import { createSession, completeBlock, openSessionToday } from '../src/db/sessions'
+import { createFreeSession, createSession, completeBlock, openSessionToday } from '../src/db/sessions'
 
 let n = 0
 beforeEach(async () => {
@@ -12,6 +12,16 @@ beforeEach(async () => {
 })
 
 describe('persistence', () => {
+  it('library sessions never replace the daily session', async () => {
+    const free = await createFreeSession('listening', 'l-cafe', 12)
+    expect(free.free).toBe(true)
+    expect(free.blocks).toHaveLength(1)
+    expect(await openSessionToday()).toBeUndefined()
+    const daily = await createSession(30)
+    expect(daily.id).not.toBe(free.id)
+    expect((await openSessionToday())?.id).toBe(daily.id)
+  })
+
   it('records attempts, updates the skill estimate and logs errors + error cards', async () => {
     await recordAttempt({ skill: 'grammar', itemId: 'pa-p4', difficulty: 30, score: 0, correct: false, source: 'session', tag: 'did_plus_past', given: 'sent', expected: 'send', cardOnFail: true })
     const skills = await getSkills()

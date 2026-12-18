@@ -214,7 +214,7 @@ export default function Settings() {
 
       <SectionTitle>Acerca de</SectionTitle>
       <Card className="text-sm text-zinc-600 dark:text-zinc-400">
-        English Mastery System v0.3 (Etapa B). Aplicación independiente: funciona sin Claude, sin cuentas y sin conexión (excepto el
+        English Mastery System v0.4 (Etapa B). Aplicación independiente: funciona sin Claude, sin cuentas y sin conexión (excepto el
         reconocimiento de voz). Las funciones con IA son opcionales y aún no están activadas.
       </Card>
     </div>

@@ -299,7 +299,10 @@ export default function Progress() {
           .map((s) => (
             <div key={s.id} className="text-sm">
               <div className="flex justify-between">
-                <span className="font-medium">{new Date(s.startedAt).toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+                <span className="font-medium">
+                  {new Date(s.startedAt).toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' })}
+                  {s.free && <span className="font-normal text-zinc-500"> · Biblioteca</span>}
+                </span>
                 <span className="text-zinc-500">{formatMinutes(s.activeSeconds)}</span>
               </div>
               <p className="text-xs text-zinc-500">

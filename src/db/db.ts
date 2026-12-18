@@ -99,6 +99,8 @@ export interface SessionRow {
   blocks: PlannedBlock[]
   current: number
   activeSeconds: number
+  /** Started from the library (free practice), not the daily plan. */
+  free?: boolean
 }
 
 export interface TopicProgress {

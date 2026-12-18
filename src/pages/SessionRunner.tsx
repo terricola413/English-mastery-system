@@ -79,8 +79,8 @@ function Summary({ id }: { id: string }) {
           </Card>
         </>
       )}
-      <Button full className="mt-6" onClick={() => nav('/')}>
-        Volver al inicio
+      <Button full className="mt-6" onClick={() => nav(s.free ? '/library' : '/')}>
+        {s.free ? 'Volver a la Biblioteca' : 'Volver al inicio'}
       </Button>
     </div>
   )
@@ -131,7 +131,7 @@ export default function SessionRunner() {
             className="text-sm text-zinc-500"
             onClick={async () => {
               await flush()
-              nav('/')
+              nav(session.free ? '/library' : '/')
             }}
           >
             ← Salir (se guarda)

@@ -6,6 +6,7 @@ import { getProfile } from './db/repo'
 import { useOnline, useProfile } from './hooks/useData'
 import Diagnostic from './pages/Diagnostic'
 import DiagnosticResult from './pages/DiagnosticResult'
+import Library from './pages/Library'
 import Progress from './pages/Progress'
 import ReviewPage from './pages/ReviewPage'
 import SessionRunner from './pages/SessionRunner'
@@ -31,6 +32,7 @@ function useTheme(theme: 'system' | 'light' | 'dark' | undefined) {
 const NAV = [
   { to: '/', label: 'Hoy', icon: 'M3 10.5 10 4l7 6.5V17a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1v-6.5Z' },
   { to: '/review', label: 'Repasar', icon: 'M4 4h12v3H4zM4 9h12v3H4zM4 14h8v3H4z' },
+  { to: '/library', label: 'Biblioteca', icon: 'M3 4.5A1.5 1.5 0 0 1 4.5 3H9v14H4.5A1.5 1.5 0 0 1 3 15.5v-11ZM11 3h4.5A1.5 1.5 0 0 1 17 4.5v11a1.5 1.5 0 0 1-1.5 1.5H11V3Z' },
   { to: '/progress', label: 'Progreso', icon: 'M3 17h14M5 14V9M9 14V5M13 14v-3M17 14V7' },
   { to: '/settings', label: 'Ajustes', icon: 'M10 6.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM10 1v3M10 16v3M1 10h3M16 10h3M3.6 3.6l2.1 2.1M14.3 14.3l2.1 2.1M3.6 16.4l2.1-2.1M14.3 5.7l2.1-2.1' },
 ]
@@ -92,6 +94,7 @@ function Shell() {
           <Route path="/diagnostic/result" element={<DiagnosticResult />} />
           <Route path="/session/:id" element={<SessionRunner />} />
           <Route path="/review" element={<ReviewPage />} />
+          <Route path="/library" element={<Library />} />
           <Route path="/progress" element={<Progress />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -27,7 +27,7 @@ export async function openSessionToday(): Promise<SessionRow | undefined> {
   const start = new Date()
   start.setHours(0, 0, 0, 0)
   const rows = await db.sessions.where('startedAt').aboveOrEqual(start.getTime()).toArray()
-  return rows.find((s) => !s.endedAt)
+  return rows.find((s) => !s.endedAt && !s.free)
 }
 
 export async function createSession(minutes?: number): Promise<SessionRow> {
@@ -42,6 +42,21 @@ export async function createSession(minutes?: number): Promise<SessionRow> {
     blocks,
     current: 0,
     activeSeconds: 0,
+  }
+  await db.sessions.put(row)
+  return row
+}
+
+/** One-block practice session started from the library. Does not replace the daily session. */
+export async function createFreeSession(type: PlannedBlock['type'], contentId: string, minutes: number): Promise<SessionRow> {
+  const row: SessionRow = {
+    id: crypto.randomUUID?.() ?? `f-${Date.now()}`,
+    startedAt: Date.now(),
+    plannedMinutes: minutes,
+    blocks: [{ type, minutes, contentId, reason: 'Elegido por ti en la Biblioteca.', status: 'pending' }],
+    current: 0,
+    activeSeconds: 0,
+    free: true,
   }
   await db.sessions.put(row)
   return row
