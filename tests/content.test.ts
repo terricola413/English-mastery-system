@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest'
+import { DIAGNOSTIC_BANK, DIAGNOSTIC_WRITING } from '../src/content/diagnostic'
+import { GRAMMAR } from '../src/content/grammar'
+import { LISTENING } from '../src/content/listening'
+import { READING } from '../src/content/reading'
+import { VOCAB, VOCAB_BY_ID } from '../src/content/vocab'
+import { ERROR_TAGS } from '../src/content/errorTags'
+import type { Exercise } from '../src/content/types'
+import { checkAnswer } from '../src/engine/answer'
+
+const allExercises: Exercise[] = [
+  ...GRAMMAR.flatMap((t) => [...t.comprehension, ...t.practice, ...t.check]),
+  ...LISTENING.flatMap((l) => l.questions),
+  ...READING.flatMap((r) => r.questions),
+  ...DIAGNOSTIC_BANK.map((d) => d.q),
+  ...DIAGNOSTIC_WRITING,
+]
+
+describe('content integrity', () => {
+  it('exercise ids are unique', () => {
+    const ids = allExercises.map((e) => e.id)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+  it('every exercise is answerable', () => {
+    for (const e of allExercises) {
+      if (e.kind === 'mc') expect(e.answer, e.id).toBeLessThan(e.options.length)
+      if (e.kind === 'gap') expect(e.sentence, e.id).toContain('___')
+      if (e.kind === 'gap' || e.kind === 'translate' || e.kind === 'transform') {
+        expect(e.answers.length, e.id).toBeGreaterThan(0)
+        expect(checkAnswer(e.answers[0], e.answers).correct, e.id).toBe(true)
+      }
+      if (e.kind === 'order') expect(checkAnswer(e.words.join(' '), [e.words.join(' ')]).correct).toBe(true)
+      if (e.tag) expect(ERROR_TAGS[e.tag], `${e.id} tag ${e.tag}`).toBeDefined()
+    }
+  })
+  it('vocab recall gaps appear in their example', () => {
+    for (const v of VOCAB) expect(v.affirmative.toLowerCase(), v.id).toContain(v.gap.toLowerCase())
+    expect(new Set(VOCAB.map((v) => v.id)).size).toBe(VOCAB.length)
+  })
+  it('grammar topics reference existing vocabulary', () => {
+    for (const t of GRAMMAR) for (const id of t.vocabIds) expect(VOCAB_BY_ID.has(id), `${t.id} → ${id}`).toBe(true)
+  })
+  it('listening gaps, glossary and shadow lines point to real text', () => {
+    for (const l of LISTENING) {
+      for (const g of l.gaps) expect(l.lines[g.line]?.text, `${l.id} gap`).toContain(g.text)
+      for (const g of l.glossary) expect(l.lines[g.line], `${l.id} glossary`).toBeDefined()
+      for (const s of l.shadow) expect(l.lines[s], `${l.id} shadow`).toBeDefined()
+      for (const line of l.lines) expect(l.speakers[line.speaker], `${l.id} speaker ${line.speaker}`).toBeDefined()
+    }
+  })
+  it('diagnostic bank has items at several levels for each skill', () => {
+    for (const s of ['vocabulary', 'grammar', 'listening', 'reading'] as const) {
+      const levels = new Set(DIAGNOSTIC_BANK.filter((d) => d.skill === s).map((d) => d.level))
+      expect(levels.size, s).toBeGreaterThanOrEqual(4)
+    }
+  })
+})

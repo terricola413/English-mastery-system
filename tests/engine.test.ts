@@ -1,0 +1,130 @@
+import { describe, expect, it } from 'vitest'
+import { checkAnswer, normalize, speechMatch } from '../src/engine/answer'
+import { planSession } from '../src/engine/planner'
+import { expectedScore, ratingToLevel, updateRating } from '../src/engine/rating'
+import { DAY, newSrs, schedule, gradeFromRecall, cardStatus } from '../src/engine/srs'
+import { secondsByDay, streak, addDays } from '../src/engine/stats'
+import { SKILLS, type Skill } from '../src/content/types'
+
+describe('answer checking', () => {
+  it('normalizes contractions, accents, numbers and punctuation', () => {
+    expect(normalize("I'm  from Medellín!")).toBe('i am from medellin')
+    expect(normalize("She doesn't")).toBe('she does not')
+    expect(normalize('I get up at 6')).toBe('i get up at six')
+    expect(normalize('I won’t')).toBe('i will not')
+  })
+  it('accepts equivalent forms', () => {
+    expect(checkAnswer("She doesn't live in Medellín.", ['she does not live in medellin']).correct).toBe(true)
+    expect(checkAnswer('Where do you work?', ['where do you work']).correct).toBe(true)
+  })
+  it('does not accept grammar slips as typos unless lenient', () => {
+    expect(checkAnswer('watchs', ['watches']).correct).toBe(false)
+    expect(checkAnswer('lookin for', ['looking for'], true)).toMatchObject({ correct: true, typo: true })
+  })
+  it('scores speech word by word', () => {
+    const m = speechMatch('I usually get up at six and take a bus', 'I usually get up at six and take the bus to work.')
+    expect(m.score).toBeGreaterThan(0.6)
+    expect(m.score).toBeLessThan(1)
+    expect(speechMatch('', 'hello').score).toBe(0)
+  })
+})
+
+describe('rating', () => {
+  it('maps ratings to CEFR bands', () => {
+    expect(ratingToLevel(30)).toBe('A2')
+    expect(ratingToLevel(50)).toBe('B1')
+    expect(ratingToLevel(75)).toBe('B2')
+  })
+  it('moves more for surprising results', () => {
+    const upHard = updateRating(30, 0, 52, 1) - 30
+    const upEasy = updateRating(30, 0, 15, 1) - 30
+    expect(upHard).toBeGreaterThan(upEasy)
+    expect(updateRating(30, 0, 15, 0)).toBeLessThan(30)
+    expect(expectedScore(30, 30)).toBeCloseTo(0.5)
+  })
+  it('does not inflate from many easy correct answers', () => {
+    let r = 30
+    for (let i = 0; i < 200; i++) r = updateRating(r, i, 15, 1)
+    // answering only A1 items correctly never reaches B1
+    expect(r).toBeLessThan(46)
+  })
+})
+
+describe('spaced repetition', () => {
+  const t0 = new Date('2026-01-10T10:00:00').getTime()
+  it('graduates through learning steps and grows intervals', () => {
+    let s = newSrs(t0)
+    s = schedule(s, 2, t0)
+    expect(s.phase).toBe('learning')
+    s = schedule(s, 2, t0 + 60_000)
+    expect(s.phase).toBe('review')
+    expect(s.interval).toBe(1)
+    let prev = s.interval
+    for (let i = 0; i < 4; i++) {
+      s = schedule(s, 2, s.due)
+      expect(s.interval).toBeGreaterThan(prev)
+      prev = s.interval
+    }
+  })
+  it('lapses send the card back to relearning with lower ease', () => {
+    let s = { ...newSrs(t0), phase: 'review' as const, interval: 20, ease: 2.5 }
+    s = schedule(s, 0, t0)
+    expect(s.phase).toBe('relearning')
+    expect(s.lapses).toBe(1)
+    expect(s.ease).toBeLessThan(2.5)
+    expect(s.due - t0).toBeLessThan(DAY)
+  })
+  it('derives grades from active recall', () => {
+    expect(gradeFromRecall(false, 1000)).toBe(0)
+    expect(gradeFromRecall(true, 30_000)).toBe(1)
+    expect(gradeFromRecall(true, 3000)).toBe(2)
+    expect(gradeFromRecall(true, 3000, { claimedEasy: true })).toBe(3)
+  })
+  it('reports due status', () => {
+    const s = { ...newSrs(t0), phase: 'review' as const, interval: 3, due: t0 - 1 }
+    expect(cardStatus(s, t0)).toBe('due')
+  })
+})
+
+describe('stats', () => {
+  it('counts streak with 5+ minutes per day', () => {
+    const now = new Date('2026-03-10T20:00:00').getTime()
+    const sessions = [0, -1, -2, -4].map((d) => ({ startedAt: addDays(now, d), activeSeconds: 600 }))
+    expect(streak(secondsByDay(sessions), now)).toBe(3)
+    // today not studied yet: streak still counts yesterday backwards
+    expect(streak(secondsByDay(sessions.slice(1)), now)).toBe(2)
+  })
+})
+
+describe('session planner', () => {
+  const ratings = (over: Partial<Record<Skill, number>> = {}) =>
+    Object.fromEntries(SKILLS.map((s) => [s, { rating: over[s] ?? 30, n: 20 }])) as Record<Skill, { rating: number; n: number }>
+  const base = { topics: new Map(), content: new Map(), recentErrors: new Map(), now: Date.now() }
+
+  it('fills about the requested minutes and includes review when cards are due', () => {
+    const plan = planSession({ ...base, minutes: 60, ratings: ratings(), dueCount: 30 })
+    const total = plan.reduce((a, b) => a + b.minutes, 0)
+    expect(total).toBeGreaterThanOrEqual(55)
+    expect(total).toBeLessThanOrEqual(66)
+    expect(plan[0].type).toBe('review')
+    expect(plan.map((b) => b.type)).toContain('listening')
+  })
+  it('gives listening more time when it is weaker than reading', () => {
+    const weak = planSession({ ...base, minutes: 60, ratings: ratings({ listening: 20, reading: 45, vocabulary: 45 }), dueCount: 0 })
+    const even = planSession({ ...base, minutes: 60, ratings: ratings(), dueCount: 0 })
+    const L = (p: typeof weak) => p.find((b) => b.type === 'listening')!.minutes
+    expect(L(weak)).toBeGreaterThan(L(even))
+  })
+  it('prioritises the grammar topic behind frequent errors', () => {
+    const plan = planSession({ ...base, minutes: 60, ratings: ratings(), dueCount: 0, recentErrors: new Map([['did_plus_past', 4]]) })
+    expect(plan.find((b) => b.type === 'lesson')!.contentId).toBe('g-past-simple')
+  })
+  it('chooses writing when writing is weaker than reading', () => {
+    const plan = planSession({ ...base, minutes: 60, ratings: ratings({ writing: 20, reading: 40 }), dueCount: 0 })
+    expect(plan.map((b) => b.type)).toContain('writing')
+  })
+  it('keeps short sessions short', () => {
+    const plan = planSession({ ...base, minutes: 20, ratings: ratings(), dueCount: 10 })
+    expect(plan.reduce((a, b) => a + b.minutes, 0)).toBeLessThanOrEqual(28)
+  })
+})
