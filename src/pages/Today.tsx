@@ -10,7 +10,7 @@ import { dueCards, getProfile, getSkills } from '../db/repo'
 import { buildPlan, createSession, openSessionToday } from '../db/sessions'
 import { overallLevel } from '../engine/summary'
 import { examEligibility } from '../engine/exam'
-import { addDays, dayKey, formatMinutes, secondsByDay, startOfDay, startOfWeek, streak, STREAK_MIN_SECONDS } from '../engine/stats'
+import { addDays, bestStreak, dayKey, formatMinutes, nextMilestone, secondsByDay, startOfDay, startOfWeek, streak, STREAK_MILESTONES, STREAK_MIN_SECONDS, weekGoal } from '../engine/stats'
 import { BLOCK_LABEL } from './SessionRunner'
 
 const DURATIONS = [20, 30, 45, 60, 90]
@@ -43,6 +43,15 @@ export default function Today() {
   const byDay = secondsByDay(sessions)
   const todaySec = byDay.get(dayKey()) ?? 0
   const st = streak(byDay)
+  const best = Math.max(bestStreak(byDay), st)
+  const goal = weekGoal(byDay, profile.weeklyDaysGoal, profile.dailyMinutes)
+  const todayCounts = todaySec >= STREAK_MIN_SECONDS
+  const streakMsg =
+    st > 0 && !todayCounts
+      ? { tone: 'amber' as const, text: `🔥 Estudia ${Math.max(1, Math.ceil((STREAK_MIN_SECONDS - todaySec) / 60))} min más hoy para mantener tu racha de ${st} ${st === 1 ? 'día' : 'días'}.` }
+      : todayCounts && STREAK_MILESTONES.includes(st)
+        ? { tone: 'accent' as const, text: `🎉 ¡${st} días seguidos! Próxima meta: ${nextMilestone(st)} días.` }
+        : null
   const overall = overallLevel(skills)
   const weekStart = startOfWeek(Date.now())
   const week = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
@@ -73,8 +82,10 @@ export default function Today() {
         <Card className="p-3">
           <p className="text-xs text-zinc-500">Racha</p>
           <p className="mt-1 text-lg font-semibold tabular-nums">
+            {st > 0 && todayCounts ? '🔥 ' : ''}
             {st} <span className="text-sm font-normal text-zinc-500">{st === 1 ? 'día' : 'días'}</span>
           </p>
+          <p className="mt-1 text-[11px] text-zinc-500">{best > st ? `Récord: ${best}` : st > 0 ? `Meta: ${nextMilestone(st)}` : 'Mín. 5 min/día'}</p>
         </Card>
         <Link to="/review">
           <Card className="h-full p-3">
@@ -84,6 +95,11 @@ export default function Today() {
         </Link>
       </div>
 
+      {streakMsg && (
+        <div className="mt-3">
+          <Notice tone={streakMsg.tone}>{streakMsg.text}</Notice>
+        </div>
+      )}
       {examReady && (
         <Link to="/exam" className="mt-3 flex items-center justify-between rounded-2xl bg-accent-600 px-4 py-3 text-sm font-medium text-white">
           <span>📝 Ya puedes hacer el examen de fase {profile.phase + 1}</span>
@@ -177,12 +193,31 @@ export default function Today() {
           })}
         </div>
         <div className="mt-4 flex items-center justify-between text-sm">
-          <span>
-            Objetivo semanal: {daysThisWeek}/{profile.weeklyDaysGoal} días
+          <span>Meta semanal: días</span>
+          <span className="tabular-nums text-zinc-500">
+            {daysThisWeek}/{profile.weeklyDaysGoal}
           </span>
-          <span className="text-zinc-500">{formatMinutes(weekSec)}</span>
         </div>
-        <ProgressBar value={daysThisWeek / profile.weeklyDaysGoal} className="mt-2" tone="green" />
+        <ProgressBar value={daysThisWeek / profile.weeklyDaysGoal} className="mt-1.5" tone="green" />
+        <div className="mt-3 flex items-center justify-between text-sm">
+          <span>Meta semanal: minutos</span>
+          <span className="tabular-nums text-zinc-500">
+            {formatMinutes(weekSec)} / {formatMinutes(goal.minutesGoal * 60)}
+          </span>
+        </div>
+        <ProgressBar value={goal.minutesDone / goal.minutesGoal} className="mt-1.5" tone="green" />
+        <p className="mt-3 text-xs text-zinc-500">
+          {goal.status === 'done'
+            ? '✅ ¡Meta de la semana cumplida! Lo que estudies de más suma igual.'
+            : goal.status === 'out_of_reach'
+              ? `Esta semana ya no alcanzas los ${goal.daysGoal} días, pero cada día cuenta: suma todos los que puedas.`
+              : goal.status === 'tight'
+                ? `Te faltan ${goal.daysGoal - goal.daysDone} ${goal.daysGoal - goal.daysDone === 1 ? 'día' : 'días'} y quedan justo ${goal.daysLeft}: no puedes saltarte ninguno.`
+                : goal.daysDone >= goal.daysGoal
+                  ? `Días cumplidos. Te faltan ${formatMinutes(Math.max(0, goal.minutesGoal - goal.minutesDone) * 60)} para la meta de minutos.`
+                  : `Te faltan ${goal.daysGoal - goal.daysDone} ${goal.daysGoal - goal.daysDone === 1 ? 'día' : 'días'} y ${formatMinutes(Math.max(0, goal.minutesGoal - goal.minutesDone) * 60)}. Quedan ${goal.daysLeft} días en la semana.`}{' '}
+          Un día cuenta desde 5 min de estudio activo. Cambia la meta en Ajustes.
+        </p>
       </Card>
 
       {(hasData && backupDue) || isIosSafariNotInstalled() ? <SectionTitle>Protege tu progreso</SectionTitle> : null}

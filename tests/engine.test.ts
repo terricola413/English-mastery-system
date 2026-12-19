@@ -271,3 +271,27 @@ describe('mistake notebook', () => {
     expect(set.every((e) => e.tag === 'question_order')).toBe(true)
   })
 })
+
+import { bestStreak, nextMilestone, weekGoal, dayKey as dk, addDays as ad } from '../src/engine/stats'
+
+describe('streak and weekly goal', () => {
+  // Thursday 2026-12-17, local time
+  const thu = new Date(2026, 11, 17, 12).getTime()
+  const days = (offsets: number[], sec = 600) => new Map(offsets.map((o) => [dk(ad(thu, o)), sec]))
+  it('finds the best streak across gaps', () => {
+    expect(bestStreak(days([-10, -9, -8, -7, -3, -2, 0]))).toBe(4)
+    expect(bestStreak(new Map([[dk(thu), 100]]))).toBe(0)
+  })
+  it('next milestone', () => {
+    expect(nextMilestone(0)).toBe(3)
+    expect(nextMilestone(7)).toBe(14)
+  })
+  it('weekly goal status', () => {
+    // Mon..Wed done, Thursday not yet: 4 days left (Thu–Sun)
+    const g = weekGoal(days([-3, -2, -1]), 5, 30, thu)
+    expect([g.daysDone, g.daysLeft, g.minutesDone, g.minutesGoal, g.status]).toEqual([3, 4, 30, 150, 'on_track'])
+    expect(weekGoal(days([-3]), 5, 30, thu).status).toBe('tight')
+    expect(weekGoal(days([]), 5, 30, thu).status).toBe('out_of_reach')
+    expect(weekGoal(days([-3, -2, -1, 0, 1], 1800), 5, 30, thu + 2 * 86_400_000).status).toBe('done')
+  })
+})
