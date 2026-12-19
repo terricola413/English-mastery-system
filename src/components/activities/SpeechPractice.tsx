@@ -211,10 +211,13 @@ export function SayIt({
   es,
   answers,
   onDone,
+  hideFeedback = false,
 }: {
   es: string
   answers: string[]
   onDone: (r: { correct: boolean; given: string; mode: 'voice' | 'text' }) => void
+  /** Exam mode: keep the answer and show the correction only at the end. */
+  hideFeedback?: boolean
 }) {
   const [mode, setMode] = useState<InputMode | 'text'>(defaultMode)
   const [result, setResult] = useState<{ correct: boolean; given: string } | null>(null)
@@ -245,7 +248,17 @@ export function SayIt({
           </div>
         </>
       )}
-      {result && (
+      {result && hideFeedback && (
+        <div className="space-y-3">
+          <p className="rounded-xl bg-zinc-100 p-3 text-sm text-zinc-600 dark:bg-zinc-800/60 dark:text-zinc-300">
+            Respuesta guardada: “{result.given}”. Verás la corrección al final del examen.
+          </p>
+          <Button full onClick={() => onDone({ ...result, mode: mode === 'text' ? 'text' : 'voice' })}>
+            Continuar
+          </Button>
+        </div>
+      )}
+      {result && !hideFeedback && (
         <div className="space-y-3">
           <Notice tone={result.correct ? 'accent' : 'rose'}>
             <p className="font-semibold">{result.correct ? '¡Bien dicho!' : 'Casi. Compara con una versión natural:'}</p>

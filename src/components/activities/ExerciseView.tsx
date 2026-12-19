@@ -23,11 +23,14 @@ export function ExerciseView({
   onAnswer,
   onNext,
   nextLabel = 'Continuar',
+  hideFeedback = false,
 }: {
   ex: Exercise
   onAnswer: (r: ExerciseResult) => void
   onNext: () => void
   nextLabel?: string
+  /** Exam mode: save the answer without saying if it is right; the review comes at the end. */
+  hideFeedback?: boolean
 }) {
   const started = useRef(Date.now())
   const [result, setResult] = useState<ExerciseResult | null>(null)
@@ -117,9 +120,11 @@ export function ExerciseView({
                 className={cx(
                   'min-h-12 rounded-xl px-4 py-3 text-left text-[15px] ring-1 transition',
                   !done && 'bg-white ring-zinc-200 hover:ring-accent-400 dark:bg-zinc-900 dark:ring-zinc-700',
-                  done && isAnswer && 'bg-emerald-50 ring-emerald-400 dark:bg-emerald-500/10',
-                  done && isChoice && !isAnswer && 'bg-rose-50 ring-rose-400 dark:bg-rose-500/10',
-                  done && !isAnswer && !isChoice && 'opacity-50 ring-zinc-200 dark:ring-zinc-800',
+                  done && hideFeedback && isChoice && 'bg-accent-50 ring-2 ring-accent-500 dark:bg-accent-500/15',
+                  done && hideFeedback && !isChoice && 'opacity-50 ring-zinc-200 dark:ring-zinc-800',
+                  done && !hideFeedback && isAnswer && 'bg-emerald-50 ring-emerald-400 dark:bg-emerald-500/10',
+                  done && !hideFeedback && isChoice && !isAnswer && 'bg-rose-50 ring-rose-400 dark:bg-rose-500/10',
+                  done && !hideFeedback && !isAnswer && !isChoice && 'opacity-50 ring-zinc-200 dark:ring-zinc-800',
                 )}
               >
                 {o}
@@ -201,7 +206,12 @@ export function ExerciseView({
         </div>
       )}
 
-      {done && (
+      {done && hideFeedback && (
+        <p className="rounded-xl bg-zinc-100 p-3 text-sm text-zinc-600 dark:bg-zinc-800/60 dark:text-zinc-300">
+          Respuesta guardada. Verás si es correcta al final del examen.
+        </p>
+      )}
+      {done && !hideFeedback && (
         <div
           className={cx(
             'rounded-xl p-4 text-sm',

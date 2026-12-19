@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ExerciseRunner } from '../components/activities/ExerciseRunner'
 import { SayIt } from '../components/activities/SpeechPractice'
-import { Badge, Button, Card, IdleBanner, Notice, ProgressBar, SectionTitle } from '../components/ui'
+import { Badge, Button, Card, IdleBanner, Notice, ProgressBar, SectionTitle, cx } from '../components/ui'
 import { EXAM_BY_PHASE, EXAM_MAX_PLAYS, EXAM_PASS, type ExamListening, type PhaseExam } from '../content/exams'
 import { PHASES } from '../content/phases'
 import { SKILL_LABEL, type Exercise } from '../content/types'
@@ -23,6 +23,84 @@ type Step =
   | { k: 'writing' }
   | { k: 'speaking'; i: number }
   | { k: 'result'; row: ExamAttemptRow }
+
+interface ReviewItem {
+  section: ExamSection
+  prompt: string
+  given: string
+  expected: string
+  correct: boolean
+  explain?: string
+}
+
+function promptOf(ex: Exercise): string {
+  switch (ex.kind) {
+    case 'mc':
+      return ex.prompt
+    case 'gap':
+      return ex.sentence
+    case 'transform':
+      return `${ex.instruction}: ${ex.source}`
+    case 'translate':
+    case 'order':
+      return ex.es
+  }
+}
+
+/** End-of-exam correction: every answer, with mistakes first in each section. */
+function ExamReview({ items }: { items: ReviewItem[] }) {
+  const [open, setOpen] = useState<ExamSection | null>(null)
+  if (!items.length) return null
+  return (
+    <>
+      <SectionTitle>Revisión de tus respuestas</SectionTitle>
+      <div className="space-y-2">
+        {EXAM_SECTIONS.map((s) => {
+          const list = items.filter((x) => x.section === s)
+          if (!list.length) return null
+          const wrong = list.filter((x) => !x.correct).length
+          const sorted = [...list.filter((x) => !x.correct), ...list.filter((x) => x.correct)]
+          return (
+            <Card key={s} className="p-0">
+              <button className="flex w-full items-center justify-between px-4 py-3 text-left" onClick={() => setOpen(open === s ? null : s)}>
+                <span className="font-medium">{SECTION_LABEL[s]}</span>
+                <span className="text-sm text-zinc-500">
+                  {list.length - wrong}/{list.length} bien {open === s ? '▲' : '▼'}
+                </span>
+              </button>
+              {open === s && (
+                <div className="space-y-2 px-4 pb-4">
+                  {sorted.map((x, i) => (
+                    <div
+                      key={i}
+                      className={cx(
+                        'rounded-xl p-3 text-sm',
+                        x.correct ? 'bg-emerald-50 text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-200' : 'bg-rose-50 text-rose-900 dark:bg-rose-500/10 dark:text-rose-200',
+                      )}
+                    >
+                      <p className="font-medium">
+                        {x.correct ? '✓' : '✗'} {x.prompt}
+                      </p>
+                      {!x.correct && (
+                        <p className="mt-1">
+                          Tu respuesta: <span className="line-through opacity-70">{x.given || '(sin respuesta)'}</span>
+                        </p>
+                      )}
+                      <p className="mt-1">
+                        {x.correct ? 'Respondiste' : 'Correcto'}: <strong>{x.correct ? x.given : x.expected}</strong>
+                      </p>
+                      {x.explain && <p className="mt-1 opacity-90">{x.explain}</p>}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Card>
+          )
+        })}
+      </div>
+    </>
+  )
+}
 
 const countWords = (t: string) => t.trim().split(/\s+/).filter(Boolean).length
 
@@ -125,6 +203,7 @@ export default function Exam() {
   const [step, setStep] = useState<Step>({ k: 'intro' })
   const scores = useRef<Record<ExamSection, number[]>>({ listening: [], reading: [], language: [], speaking: [] })
   const words = useRef(0)
+  const review = useRef<ReviewItem[]>([])
   const examRef = useRef<PhaseExam | null>(null)
   const timer = useStudyTimer('exam', step.k !== 'intro' && step.k !== 'result')
 
@@ -137,6 +216,13 @@ export default function Exam() {
   const exam = examRef.current ?? (elig.status === 'ready' ? EXAM_BY_PHASE.get(elig.toPhase) ?? null : null)
 
   const add = (s: ExamSection, results: boolean[]) => scores.current[s].push(...results.map((r) => (r ? 1 : 0)))
+  const addRunner = (s: ExamSection, res: { ex: Exercise; r: { correct: boolean; given: string; expected: string } }[]) => {
+    add(
+      s,
+      res.map((x) => x.r.correct),
+    )
+    review.current.push(...res.map(({ ex, r }) => ({ section: s, prompt: promptOf(ex), given: r.given, expected: r.expected, correct: r.correct, explain: ex.explain })))
+  }
   const sectionScore = (s: ExamSection) => {
     const a = scores.current[s]
     return a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0
@@ -191,6 +277,7 @@ export default function Exam() {
             </Notice>
           </div>
         )}
+        <ExamReview items={review.current} />
         <Button full className="mt-6" onClick={() => nav('/progress')}>
           Volver a Progreso
         </Button>
@@ -234,6 +321,7 @@ export default function Exam() {
                 <li>Reading: 1 texto con {exam.reading.questions.length} preguntas</li>
                 <li>Gramática y vocabulario: {exam.language.length} preguntas</li>
                 <li>Writing: un texto de {exam.writing.minWords}+ palabras</li>
+                <li>No verás si aciertas mientras respondes: la corrección completa aparece al final</li>
                 <li>Speaking: {exam.speaking.length} frases en voz alta (o escritas si el micrófono falla)</li>
               </ul>
               <p className="mt-3 text-sm">
@@ -314,10 +402,11 @@ export default function Exam() {
             exercises={exam.listening[step.i].questions}
             skillFor={() => 'listening'}
             cardOnFail={false}
+            hideFeedback
             source="exam"
             title={exam.listening[step.i].title}
             onFinish={(_, res) => {
-              add('listening', res.map((x) => x.r.correct))
+              addRunner('listening', res)
               if (step.i + 1 < exam.listening.length) setStep({ k: 'listen', i: step.i + 1, stage: 'audio' })
               else setStep({ k: 'reading' })
             }}
@@ -339,9 +428,10 @@ export default function Exam() {
               exercises={exam.reading.questions}
               skillFor={() => 'reading'}
               cardOnFail={false}
+              hideFeedback
               source="exam"
               onFinish={(_, res) => {
-                add('reading', res.map((x) => x.r.correct))
+                addRunner('reading', res)
                 setStep({ k: 'language' })
               }}
             />
@@ -354,9 +444,10 @@ export default function Exam() {
             exercises={exam.language}
             skillFor={skillForLanguage}
             cardOnFail={false}
+            hideFeedback
             source="exam"
             onFinish={(_, res) => {
-              add('language', res.map((x) => x.r.correct))
+              addRunner('language', res)
               setStep({ k: 'writing' })
             }}
           />
@@ -380,8 +471,10 @@ export default function Exam() {
             key={step.i}
             es={exam.speaking[step.i].es}
             answers={exam.speaking[step.i].answers}
+            hideFeedback
             onDone={async (r) => {
               add('speaking', [r.correct])
+              review.current.push({ section: 'speaking', prompt: exam.speaking[step.i].es, given: r.given, expected: exam.speaking[step.i].answers[0], correct: r.correct })
               await recordAttempt({
                 skill: r.mode === 'voice' ? 'speaking' : 'writing',
                 itemId: `exam-${exam.toPhase}-s${step.i}`,

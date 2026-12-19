@@ -18,7 +18,9 @@ export function ExerciseRunner({
   onFinish,
   title,
   source = 'session',
+  hideFeedback = false,
 }: {
+  hideFeedback?: boolean
   source?: 'session' | 'diagnostic' | 'exam'
   exercises: Exercise[]
   sessionId?: string
@@ -43,6 +45,7 @@ export function ExerciseRunner({
       <ExerciseView
         key={ex.id}
         ex={ex}
+        hideFeedback={hideFeedback}
         nextLabel={i + 1 < exercises.length ? 'Siguiente' : 'Terminar'}
         onAnswer={(r) => {
           results.current.push({ ex, r })
