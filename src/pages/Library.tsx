@@ -11,6 +11,7 @@ import { VOCAB } from '../content/vocab'
 import { SOUNDS } from '../content/pronunciation'
 import { PHRASE_PACKS } from '../content/phrasebook'
 import { SoundBadge } from './Pronunciation'
+import { VerbList } from './Verbs'
 import { db, type BlockType } from '../db/db'
 import { addVocabCard } from '../db/repo'
 import { createFreeSession } from '../db/sessions'
@@ -25,6 +26,7 @@ const TABS = [
   { id: 'vocab', label: 'Palabras' },
   { id: 'sounds', label: 'Sonidos' },
   { id: 'phrases', label: 'Frases' },
+  { id: 'verbs', label: 'Verbos' },
 ] as const
 type Tab = (typeof TABS)[number]['id']
 
@@ -396,6 +398,7 @@ export default function Library() {
       {tab === 'sounds' && <SoundList />}
       {tab === 'dictation' && <DictationList />}
       {tab === 'phrases' && <PhraseList />}
+      {tab === 'verbs' && <VerbList />}
     </div>
   )
 }

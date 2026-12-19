@@ -16,7 +16,7 @@ export interface WeeklyInput {
   cards: { kind: string; createdAt: number }[]
   reviews: { at: number; correct: boolean }[]
   topics: { topicId: string; lastAt: number; bestScore: number; mastered: boolean }[]
-  content: { id: string; kind: 'listening' | 'reading' | 'pronunciation' | 'dictation' | 'errors' | 'phrases'; lastAt: number; lastScore: number }[]
+  content: { id: string; kind: 'listening' | 'reading' | 'pronunciation' | 'dictation' | 'errors' | 'phrases' | 'verbs'; lastAt: number; lastScore: number }[]
 }
 
 export interface SkillChange {

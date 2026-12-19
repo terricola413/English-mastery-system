@@ -395,3 +395,23 @@ describe('express session', () => {
     expect(expressExercises([], bank, [], 0.4).exercises).toHaveLength(2)
   })
 })
+
+import { IRREGULARS } from '../src/content/irregulars'
+import { checkVerb } from '../src/pages/Verbs'
+
+describe('irregular verbs', () => {
+  it('has unique verbs in all four groups', () => {
+    expect(IRREGULARS.length).toBeGreaterThanOrEqual(80)
+    expect(new Set(IRREGULARS.map((v) => v.base)).size).toBe(IRREGULARS.length)
+    expect(new Set(IRREGULARS.map((v) => v.group))).toEqual(new Set(['AAA', 'ABB', 'ABA', 'ABC']))
+    const go = IRREGULARS.find((v) => v.base === 'go')!
+    expect(go.group).toBe('ABC')
+    expect(IRREGULARS.find((v) => v.base === 'buy')!.group).toBe('ABB')
+  })
+  it('checks answers with alternatives and case', () => {
+    const learn = IRREGULARS.find((v) => v.base === 'learn')!
+    expect(checkVerb(learn, 'Learnt', 'learned')).toEqual({ past: true, pp: true })
+    const go = IRREGULARS.find((v) => v.base === 'go')!
+    expect(checkVerb(go, 'goed', 'went')).toEqual({ past: false, pp: false })
+  })
+})
