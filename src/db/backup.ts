@@ -44,13 +44,37 @@ export async function importData(raw: unknown) {
   await db.profile.update('me', { lastBackupAt: Date.now() })
 }
 
+const backupName = (iso: string) => `english-mastery-backup-${iso.slice(0, 10)}.json`
+
+/** Builds the backup as a File ahead of time: iOS only opens the share sheet right after a tap, so there is no time to read the database then. */
+export async function prepareBackupFile(): Promise<File> {
+  const data = await exportData()
+  return new File([JSON.stringify(data)], backupName(data.exportedAt), { type: 'application/json' })
+}
+
+export function canShareFile(file: File | null): boolean {
+  return !!file && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })
+}
+
+/** Opens the system share sheet (iPhone: Guardar en Archivos, iCloud Drive, WhatsApp, Mail…). */
+export async function shareBackup(file: File): Promise<'shared' | 'cancelled'> {
+  try {
+    await navigator.share({ files: [file], title: 'Copia de English Mastery' })
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') return 'cancelled'
+    throw e
+  }
+  await db.profile.update('me', { lastBackupAt: Date.now() })
+  return 'shared'
+}
+
 export async function downloadBackup() {
   const file = await exportData()
   const blob = new Blob([JSON.stringify(file)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `english-mastery-backup-${file.exportedAt.slice(0, 10)}.json`
+  a.download = backupName(file.exportedAt)
   document.body.appendChild(a)
   a.click()
   a.remove()

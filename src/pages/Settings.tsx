@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button, Card, Notice, PageHeader, SectionTitle, cx } from '../components/ui'
 import type { Accent } from '../content/types'
-import { downloadBackup, importData, requestPersistence } from '../db/backup'
+import { canShareFile, downloadBackup, importData, prepareBackupFile, requestPersistence, shareBackup } from '../db/backup'
 import { resetAll, updateProfile } from '../db/repo'
 import { useProfile } from '../hooks/useData'
 import { sttSupported } from '../speech/stt'
@@ -39,6 +39,9 @@ export default function Settings() {
   const [persisted, setPersisted] = useState<boolean | null>(null)
   const [msg, setMsg] = useState<{ tone: 'accent' | 'rose'; text: string } | null>(null)
   const [usage, setUsage] = useState<string | null>(null)
+  const [backupFile, setBackupFile] = useState<File | null>(null)
+  const refreshBackup = () => void prepareBackupFile().then(setBackupFile, () => setBackupFile(null))
+  useEffect(refreshBackup, [])
 
   useEffect(() => {
     void getVoices().then(setVoices)
@@ -160,8 +163,33 @@ export default function Settings() {
           {usage && ` · ${usage}`}
           {profile.lastBackupAt && ` · Última copia: ${new Date(profile.lastBackupAt).toLocaleDateString('es-CO')}`}
         </p>
-        <Button full onClick={() => downloadBackup().then(() => setMsg({ tone: 'accent', text: 'Copia descargada.' }))}>
-          Exportar copia de seguridad (JSON)
+        {canShareFile(backupFile) && (
+          <>
+            <Button
+              full
+              onClick={() =>
+                shareBackup(backupFile!).then(
+                  (r) => {
+                    if (r === 'shared') setMsg({ tone: 'accent', text: 'Copia guardada. Si la guardaste en iCloud Drive, también estará a salvo si cambias de teléfono.' })
+                    refreshBackup()
+                  },
+                  (e: Error) => setMsg({ tone: 'rose', text: `No se pudo compartir la copia (${e.message}). Usa “Descargar archivo”.` }),
+                )
+              }
+            >
+              Guardar copia (Archivos, iCloud, WhatsApp…)
+            </Button>
+            <p className="text-xs text-zinc-500">
+              Se abre el menú Compartir del teléfono. Elige “Guardar en Archivos” → iCloud Drive, o envíatela por WhatsApp o correo.
+            </p>
+          </>
+        )}
+        <Button
+          full
+          variant={canShareFile(backupFile) ? 'secondary' : undefined}
+          onClick={() => downloadBackup().then(() => { setMsg({ tone: 'accent', text: 'Copia descargada.' }); refreshBackup() })}
+        >
+          {canShareFile(backupFile) ? 'Descargar archivo (JSON)' : 'Exportar copia de seguridad (JSON)'}
         </Button>
         <Button full variant="secondary" onClick={() => fileRef.current?.click()}>
           Importar copia de seguridad
@@ -179,6 +207,7 @@ export default function Settings() {
             try {
               await importData(JSON.parse(await f.text()))
               setMsg({ tone: 'accent', text: 'Datos importados correctamente.' })
+              refreshBackup()
             } catch (err) {
               setMsg({ tone: 'rose', text: (err as Error).message })
             }
@@ -214,7 +243,7 @@ export default function Settings() {
 
       <SectionTitle>Acerca de</SectionTitle>
       <Card className="text-sm text-zinc-600 dark:text-zinc-400">
-        English Mastery System v0.5 (Etapa B). Aplicación independiente: funciona sin Claude, sin cuentas y sin conexión (excepto el
+        English Mastery System v0.6 (Etapa B). Aplicación independiente: funciona sin Claude, sin cuentas y sin conexión (excepto el
         reconocimiento de voz). Las funciones con IA son opcionales y aún no están activadas.
       </Card>
     </div>
