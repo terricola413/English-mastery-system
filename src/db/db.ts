@@ -18,6 +18,8 @@ export interface Profile {
   lastBackupAt?: number
   /** Chosen voice name per accent. */
   voices?: Partial<Record<Accent, string>>
+  /** Monday day key of the last weekly report the learner opened. */
+  lastReportSeen?: string
 }
 
 export interface SkillRow {

@@ -50,6 +50,9 @@ export default function Today() {
   const doneToday = sessions.some((s) => s.endedAt && !s.free && s.startedAt >= startOfDay(Date.now()))
   const backupDue = !profile.lastBackupAt || Date.now() - profile.lastBackupAt > 7 * 86_400_000
   const hasData = sessions.length > 0
+  const prevWeekStart = addDays(weekStart, -7)
+  const prevWeekActive = sessions.some((s) => s.startedAt >= prevWeekStart && s.startedAt < weekStart && s.activeSeconds > 0)
+  const reportReady = prevWeekActive && profile.lastReportSeen !== dayKey(prevWeekStart)
 
   return (
     <div>
@@ -78,6 +81,13 @@ export default function Today() {
           </Card>
         </Link>
       </div>
+
+      {reportReady && (
+        <Link to="/report?week=prev" className="mt-3 flex items-center justify-between rounded-2xl bg-accent-50 px-4 py-3 text-sm font-medium text-accent-700 dark:bg-accent-500/10 dark:text-accent-400">
+          <span>📊 Tu informe de la semana pasada está listo</span>
+          <span>Ver →</span>
+        </Link>
+      )}
 
       <SectionTitle>Sesión de hoy</SectionTitle>
       {open ? (

@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { Link } from 'react-router-dom'
 import { BarChart, LineChart, type Series } from '../components/charts'
 import { Badge, Card, PageHeader, ProgressBar, SectionTitle, Stat, cx } from '../components/ui'
 import { tagLabel } from '../content/errorTags'
@@ -83,6 +84,11 @@ export default function Progress() {
   return (
     <div>
       <PageHeader title="Mi progreso" subtitle="Calculado solo con tus respuestas reales" right={overall && <Badge tone="accent">Nivel {overall.level}</Badge>} />
+
+      <Link to="/report" className="mb-3 flex items-center justify-between rounded-2xl bg-accent-50 px-4 py-3 text-sm font-medium text-accent-700 dark:bg-accent-500/10 dark:text-accent-400">
+        <span>📊 Informe semanal</span>
+        <span>Ver →</span>
+      </Link>
 
       <div className="grid grid-cols-2 gap-2">
         <Stat label="Tiempo total" value={formatMinutes(totalSec)} sub={`${sessions.length} sesiones`} />

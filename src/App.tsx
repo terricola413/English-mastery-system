@@ -8,6 +8,7 @@ import Diagnostic from './pages/Diagnostic'
 import DiagnosticResult from './pages/DiagnosticResult'
 import Library from './pages/Library'
 import Progress from './pages/Progress'
+import Report from './pages/Report'
 import ReviewPage from './pages/ReviewPage'
 import SessionRunner from './pages/SessionRunner'
 import Settings from './pages/Settings'
@@ -95,6 +96,7 @@ function Shell() {
           <Route path="/session/:id" element={<SessionRunner />} />
           <Route path="/review" element={<ReviewPage />} />
           <Route path="/library" element={<Library />} />
+          <Route path="/report" element={<Report />} />
           <Route path="/progress" element={<Progress />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/" replace />} />
