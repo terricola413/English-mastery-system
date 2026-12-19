@@ -341,3 +341,20 @@ describe('tap-to-translate lookup', () => {
     expect(miss / n).toBeLessThan(0.01)
   })
 })
+
+import { PHRASE_PACKS } from '../src/content/phrasebook'
+
+describe('phrase packs', () => {
+  it('have unique ids and phrases, and accept their own sentence', () => {
+    expect(new Set(PHRASE_PACKS.map((p) => p.id)).size).toBe(PHRASE_PACKS.length)
+    for (const p of PHRASE_PACKS) {
+      expect(p.phrases.length).toBeGreaterThanOrEqual(10)
+      expect(new Set(p.phrases.map((x) => x.en)).size).toBe(p.phrases.length)
+      for (const x of p.phrases) {
+        const answers = [x.en.replace(/[.!?]$/, ''), ...(x.alt ?? [])]
+        expect(checkAnswer(x.en, answers, true).correct).toBe(true)
+        expect(checkAnswer(x.en.toLowerCase().replace(/[^a-z' ]/g, ''), answers, true).correct).toBe(true)
+      }
+    }
+  })
+})

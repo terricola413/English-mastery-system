@@ -9,6 +9,7 @@ import { READING } from '../content/reading'
 import type { Cefr } from '../content/types'
 import { VOCAB } from '../content/vocab'
 import { SOUNDS } from '../content/pronunciation'
+import { PHRASE_PACKS } from '../content/phrasebook'
 import { SoundBadge } from './Pronunciation'
 import { db, type BlockType } from '../db/db'
 import { addVocabCard } from '../db/repo'
@@ -23,6 +24,7 @@ const TABS = [
   { id: 'grammar', label: 'Gramática' },
   { id: 'vocab', label: 'Palabras' },
   { id: 'sounds', label: 'Sonidos' },
+  { id: 'phrases', label: 'Frases' },
 ] as const
 type Tab = (typeof TABS)[number]['id']
 
@@ -299,6 +301,38 @@ function SoundList() {
   )
 }
 
+function PhraseList() {
+  const nav = useNavigate()
+  const progress = useLiveQuery(() => db.contentProgress.where('kind').equals('phrases').toArray(), [])
+  const map = new Map((progress ?? []).map((p) => [p.id, p]))
+  return (
+    <>
+      <p className="mb-3 text-sm text-zinc-500">
+        Frases listas para situaciones reales. Escúchalas, guárdalas en tus repasos y practica decirlas en inglés.
+      </p>
+      <Card className="divide-y divide-zinc-100 py-0 dark:divide-zinc-800">
+        {PHRASE_PACKS.map((p) => {
+          const pr = map.get(p.id)
+          return (
+            <Row
+              key={p.id}
+              title={`${p.emoji} ${p.titleEs}`}
+              sub={`${p.title} · ${p.phrases.length} frases`}
+              onClick={() => nav(`/phrases/${p.id}`)}
+              badges={
+                <>
+                  <Badge>{p.level}</Badge>
+                  {pr ? <Badge tone={pr.bestScore >= 0.8 ? 'green' : 'amber'}>{Math.round(pr.bestScore * 100)}%</Badge> : <Badge tone="accent">Nuevo</Badge>}
+                </>
+              }
+            />
+          )
+        })}
+      </Card>
+    </>
+  )
+}
+
 function DictationList() {
   const nav = useNavigate()
   const [level, setLevel] = useState<Cefr | 'all'>('all')
@@ -341,13 +375,13 @@ export default function Library() {
   return (
     <div className="py-3">
       <PageHeader title="Biblioteca" subtitle="Elige lo que quieras practicar" />
-      <div className="mb-4 grid grid-cols-3 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-900">
+      <div className="mb-4 grid grid-cols-4 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-900">
         {TABS.map((t) => (
           <button
             key={t.id}
             onClick={() => setParams({ tab: t.id }, { replace: true })}
             className={cx(
-              'rounded-lg py-1.5 text-sm font-medium',
+              'rounded-lg py-1.5 text-[13px] font-medium',
               tab === t.id ? 'bg-white shadow-sm dark:bg-zinc-800' : 'text-zinc-500',
             )}
           >
@@ -361,6 +395,7 @@ export default function Library() {
       {tab === 'vocab' && <VocabList />}
       {tab === 'sounds' && <SoundList />}
       {tab === 'dictation' && <DictationList />}
+      {tab === 'phrases' && <PhraseList />}
     </div>
   )
 }

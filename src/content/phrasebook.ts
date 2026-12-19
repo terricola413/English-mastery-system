@@ -1,0 +1,231 @@
+import type { Cefr } from './types'
+
+export interface Phrase {
+  en: string
+  es: string
+  /** Usage tip in Spanish. */
+  note?: string
+  /** Other accepted ways to say it (for the speaking check). */
+  alt?: string[]
+}
+
+export interface PhrasePack {
+  id: string
+  emoji: string
+  title: string
+  titleEs: string
+  level: Cefr
+  intro: string
+  phrases: Phrase[]
+}
+
+export const PHRASE_PACKS: PhrasePack[] = [
+  {
+    id: 'pp-restaurant',
+    emoji: '🍽️',
+    title: 'At a restaurant',
+    titleEs: 'En un restaurante',
+    level: 'A2',
+    intro: 'Pedir mesa, pedir comida, preguntar por ingredientes y pagar. En inglés se usa mucho “Can I…?” y “I’d like…”: suenan educados.',
+    phrases: [
+      { en: 'A table for two, please.', es: 'Una mesa para dos, por favor.' },
+      { en: 'Can I see the menu, please?', es: '¿Me puede mostrar la carta, por favor?', alt: ['could i see the menu please', 'can i have the menu please'] },
+      { en: "I'd like the chicken, please.", es: 'Quisiera el pollo, por favor.', note: '“I’d like” = I would like. Más amable que “I want”.', alt: ['i would like the chicken please', "i'll have the chicken please"] },
+      { en: 'What do you recommend?', es: '¿Qué me recomienda?', alt: ['what would you recommend'] },
+      { en: 'Does it have nuts in it?', es: '¿Tiene nueces?', note: 'Para alergias: “I’m allergic to…” = soy alérgico a…', alt: ['does it have nuts', 'does this have nuts in it'] },
+      { en: "I'm vegetarian.", es: 'Soy vegetariano.', alt: ['i am vegetarian', 'i am a vegetarian', "i'm a vegetarian"] },
+      { en: 'Could I have some water, please?', es: '¿Me podría traer agua, por favor?', alt: ['can i have some water please', 'could i have water please'] },
+      { en: 'Excuse me, this is cold.', es: 'Disculpe, esto está frío.', alt: ['excuse me this is cold'] },
+      { en: 'Can we have the check, please?', es: '¿Nos trae la cuenta, por favor?', note: 'En EE. UU. “the check”; en Reino Unido “the bill”.', alt: ['can we have the bill please', 'could we have the check please', 'could we have the bill please', 'can i have the check please', 'can i have the bill please'] },
+      { en: 'Can I pay by card?', es: '¿Puedo pagar con tarjeta?', alt: ['can i pay with card', 'can i pay by credit card', 'can i pay with a card'] },
+      { en: 'Is service included?', es: '¿Está incluido el servicio (la propina)?', alt: ['is the service included', 'is the tip included'] },
+      { en: 'Everything was delicious, thank you.', es: 'Todo estuvo delicioso, gracias.', alt: ['everything was delicious thanks', 'it was delicious thank you'] },
+    ],
+  },
+  {
+    id: 'pp-airport',
+    emoji: '✈️',
+    title: 'At the airport',
+    titleEs: 'En el aeropuerto',
+    level: 'A2',
+    intro: 'Check-in, equipaje, seguridad, migración y problemas con el vuelo.',
+    phrases: [
+      { en: "I'd like to check in, please.", es: 'Quisiera hacer el check-in, por favor.', alt: ['i would like to check in please'] },
+      { en: 'Can I have a window seat?', es: '¿Me puede dar un asiento en la ventana?', note: 'Pasillo = aisle seat (la “s” no suena: /ail/).', alt: ['could i have a window seat', 'can i get a window seat'] },
+      { en: 'I have one bag to check.', es: 'Tengo una maleta para documentar.', alt: ['i have one bag to check in', 'i have one suitcase to check'] },
+      { en: 'Is this my carry-on?', es: '¿Esto cuenta como equipaje de mano?', alt: ['is this a carry-on', 'is this ok as a carry-on', 'can i take this as a carry-on'] },
+      { en: 'Which gate is it?', es: '¿Cuál es la puerta de embarque?', alt: ['what gate is it', 'which gate'] },
+      { en: 'My flight has been delayed.', es: 'Mi vuelo se retrasó.', alt: ['my flight is delayed', 'my flight was delayed'] },
+      { en: 'I missed my connection.', es: 'Perdí mi conexión.', alt: ['i missed my connecting flight'] },
+      { en: "I'm here on vacation.", es: 'Vengo de vacaciones.', note: 'Respuesta típica en migración a “What’s the purpose of your visit?”', alt: ['i am here on vacation', "i'm here on holiday", 'i am here on holiday'] },
+      { en: "I'm staying for two weeks.", es: 'Me quedo dos semanas.', alt: ['i am staying for two weeks', "i'll stay for two weeks"] },
+      { en: "My suitcase didn't arrive.", es: 'Mi maleta no llegó.', alt: ['my suitcase did not arrive', "my bag didn't arrive", 'my luggage did not arrive', "my luggage didn't arrive"] },
+      { en: 'Where is the baggage claim?', es: '¿Dónde está la zona de recogida de equipaje?', alt: ["where's the baggage claim"] },
+      { en: 'How do I get to the city center?', es: '¿Cómo llego al centro de la ciudad?', alt: ['how can i get to the city center', 'how do i get downtown'] },
+    ],
+  },
+  {
+    id: 'pp-hotel',
+    emoji: '🏨',
+    title: 'At a hotel',
+    titleEs: 'En el hotel',
+    level: 'A2',
+    intro: 'Llegar con reserva, pedir cosas y resolver problemas en la habitación.',
+    phrases: [
+      { en: 'I have a reservation under the name Gómez.', es: 'Tengo una reserva a nombre de Gómez.', alt: ['i have a reservation under gomez', 'i have a booking under the name gomez'] },
+      { en: 'What time is checkout?', es: '¿A qué hora es la salida?', alt: ['what time is check out', 'when is checkout'] },
+      { en: 'Is breakfast included?', es: '¿El desayuno está incluido?', alt: ['is the breakfast included'] },
+      { en: "What's the Wi-Fi password?", es: '¿Cuál es la contraseña del wifi?', alt: ['what is the wifi password', 'what is the wi-fi password'] },
+      { en: "The air conditioning doesn't work.", es: 'El aire acondicionado no funciona.', alt: ['the air conditioning does not work', "the air conditioner doesn't work", 'the ac does not work'] },
+      { en: 'Could I have an extra towel?', es: '¿Me podría dar una toalla extra?', alt: ['can i have an extra towel', 'could i get an extra towel'] },
+      { en: 'Can I leave my bags here?', es: '¿Puedo dejar mis maletas aquí?', alt: ['can i leave my luggage here', 'could i leave my bags here'] },
+      { en: 'The room is too noisy.', es: 'La habitación es muy ruidosa.', alt: ['my room is too noisy', 'the room is very noisy'] },
+      { en: 'Could you call a taxi for me?', es: '¿Me podría llamar un taxi?', alt: ['can you call a taxi for me', 'could you call me a taxi', 'can you call me a taxi'] },
+      { en: "I'd like to stay one more night.", es: 'Quisiera quedarme una noche más.', alt: ['i would like to stay one more night', 'i want to stay one more night'] },
+    ],
+  },
+  {
+    id: 'pp-doctor',
+    emoji: '🩺',
+    title: 'At the doctor',
+    titleEs: 'En el médico y la farmacia',
+    level: 'A2+',
+    intro: 'Explicar síntomas, entender instrucciones y comprar medicinas. Ojo: “I have a pain in…” y “My … hurts”.',
+    phrases: [
+      { en: "I'd like to make an appointment.", es: 'Quisiera pedir una cita.', alt: ['i would like to make an appointment', 'i want to make an appointment'] },
+      { en: "I don't feel well.", es: 'No me siento bien.', alt: ['i do not feel well', "i'm not feeling well", 'i am not feeling well'] },
+      { en: 'I have a headache.', es: 'Me duele la cabeza.', note: 'headache, stomachache, toothache, backache: dolor de…', alt: ['i have got a headache', "i've got a headache"] },
+      { en: 'My throat hurts.', es: 'Me duele la garganta.', alt: ['i have a sore throat', "i've got a sore throat"] },
+      { en: "I've had a fever since yesterday.", es: 'Tengo fiebre desde ayer.', note: 'Present perfect + since: algo que empezó y sigue.', alt: ['i have had a fever since yesterday'] },
+      { en: "I'm allergic to penicillin.", es: 'Soy alérgico a la penicilina.', alt: ['i am allergic to penicillin'] },
+      { en: 'How often should I take it?', es: '¿Cada cuánto lo debo tomar?', alt: ['how often do i take it', 'how often should i take this'] },
+      { en: 'Do I need a prescription?', es: '¿Necesito receta médica?', alt: ['do i need a prescription for this'] },
+      { en: 'Is it serious?', es: '¿Es grave?', alt: ['is this serious'] },
+      { en: 'I need something for a cough.', es: 'Necesito algo para la tos.', alt: ['do you have something for a cough', 'i need something for my cough'] },
+      { en: 'Take two tablets a day after meals.', es: 'Tome dos pastillas al día después de las comidas.', note: 'Instrucción típica que vas a escuchar.', alt: ['take two pills a day after meals'] },
+    ],
+  },
+  {
+    id: 'pp-shopping',
+    emoji: '🛍️',
+    title: 'Shopping',
+    titleEs: 'De compras',
+    level: 'A2',
+    intro: 'Preguntar precios y tallas, probarse ropa y devolver cosas.',
+    phrases: [
+      { en: 'How much is this?', es: '¿Cuánto cuesta esto?', alt: ['how much does this cost', 'how much is it'] },
+      { en: "I'm just looking, thanks.", es: 'Solo estoy mirando, gracias.', alt: ['i am just looking thanks', "i'm just looking thank you", 'just looking thanks'] },
+      { en: 'Do you have this in a medium?', es: '¿Tiene esto en talla M?', alt: ['do you have this in medium', 'do you have this in a size medium'] },
+      { en: 'Can I try it on?', es: '¿Me lo puedo probar?', note: 'try on = probarse ropa.', alt: ['can i try this on', 'could i try it on'] },
+      { en: 'Where are the fitting rooms?', es: '¿Dónde están los probadores?', alt: ['where is the fitting room', "where's the fitting room"] },
+      { en: "It's too small.", es: 'Es muy pequeño.', alt: ['it is too small'] },
+      { en: "I'll take it.", es: 'Me lo llevo.', alt: ['i will take it'] },
+      { en: 'Is there a discount?', es: '¿Hay algún descuento?', alt: ['is there any discount', 'do you have a discount'] },
+      { en: "I'd like to return this.", es: 'Quisiera devolver esto.', alt: ['i would like to return this', 'i want to return this'] },
+      { en: 'Here is the receipt.', es: 'Aquí está el recibo.', alt: ["here's the receipt", 'here is my receipt', "here's my receipt"] },
+    ],
+  },
+  {
+    id: 'pp-directions',
+    emoji: '🧭',
+    title: 'Directions and transport',
+    titleEs: 'Direcciones y transporte',
+    level: 'A2',
+    intro: 'Preguntar cómo llegar, tomar bus o metro y entender indicaciones.',
+    phrases: [
+      { en: 'Excuse me, how do I get to the station?', es: 'Disculpe, ¿cómo llego a la estación?', alt: ['excuse me how can i get to the station', 'how do i get to the station'] },
+      { en: 'Is it far from here?', es: '¿Queda lejos de aquí?', alt: ['is it far'] },
+      { en: "It's about ten minutes on foot.", es: 'Queda como a diez minutos a pie.', alt: ['it is about ten minutes on foot', "it's about ten minutes' walk", "it's a ten minute walk"] },
+      { en: 'Go straight and turn left.', es: 'Siga derecho y gire a la izquierda.', alt: ['go straight ahead and turn left', 'go straight then turn left'] },
+      { en: "It's on the corner.", es: 'Queda en la esquina.', alt: ['it is on the corner'] },
+      { en: 'Which bus goes downtown?', es: '¿Qué bus va al centro?', alt: ['what bus goes downtown', 'which bus goes to the city center'] },
+      { en: 'A single ticket, please.', es: 'Un pasaje sencillo, por favor.', note: 'Ida y vuelta = a return ticket (UK) / a round-trip ticket (US).', alt: ['a one-way ticket please', 'one ticket please'] },
+      { en: 'Where do I change trains?', es: '¿Dónde hago trasbordo?', alt: ['where do i change', 'where should i change trains'] },
+      { en: 'Could you tell me when to get off?', es: '¿Me avisa cuándo me tengo que bajar?', alt: ['can you tell me when to get off', 'could you tell me where to get off'] },
+      { en: "Sorry, I'm lost.", es: 'Perdón, estoy perdido.', alt: ['sorry i am lost', "excuse me i'm lost"] },
+    ],
+  },
+  {
+    id: 'pp-work',
+    emoji: '💼',
+    title: 'At work',
+    titleEs: 'En el trabajo',
+    level: 'B1',
+    intro: 'Reuniones, correos y pedir ayuda a compañeros con un tono profesional.',
+    phrases: [
+      { en: 'Could you send me the file, please?', es: '¿Me podrías enviar el archivo, por favor?', alt: ['can you send me the file please', 'could you send me the file'] },
+      { en: "I'll get back to you by Friday.", es: 'Te respondo a más tardar el viernes.', note: 'get back to someone = responderle más tarde.', alt: ['i will get back to you by friday'] },
+      { en: "Sorry, I didn't catch that.", es: 'Perdón, no te entendí.', note: 'catch = entender lo que alguien dijo. Muy útil en reuniones.', alt: ['sorry i did not catch that', "sorry i didn't get that"] },
+      { en: 'Could you repeat that more slowly?', es: '¿Podrías repetirlo más despacio?', alt: ['can you repeat that more slowly', 'could you say that again more slowly'] },
+      { en: "Let's schedule a meeting for next week.", es: 'Programemos una reunión para la próxima semana.', alt: ["let's set up a meeting for next week", 'let us schedule a meeting for next week'] },
+      { en: "I'm working on it.", es: 'Estoy trabajando en eso.', alt: ['i am working on it'] },
+      { en: "I'm afraid I can't make it today.", es: 'Me temo que hoy no puedo (asistir).', note: 'make it = poder asistir o llegar.', alt: ["i'm afraid i cannot make it today", 'i am afraid i cannot make it today', "i'm sorry i can't make it today"] },
+      { en: 'What is the deadline?', es: '¿Cuál es la fecha límite?', alt: ["what's the deadline", 'when is the deadline'] },
+      { en: 'I agree with you, but I have a question.', es: 'Estoy de acuerdo contigo, pero tengo una pregunta.', note: 'Nunca “I am agree”.', alt: ['i agree but i have a question'] },
+      { en: 'Can I ask you for a favor?', es: '¿Te puedo pedir un favor?', alt: ['can i ask you a favor', 'could i ask you a favor', 'could i ask you for a favor'] },
+      { en: 'Thanks for your help with this.', es: 'Gracias por tu ayuda con esto.', alt: ['thank you for your help with this', 'thanks for your help'] },
+    ],
+  },
+  {
+    id: 'pp-interview',
+    emoji: '🤝',
+    title: 'Job interview',
+    titleEs: 'Entrevista de trabajo',
+    level: 'B1',
+    intro: 'Presentarte, hablar de tu experiencia y hacer preguntas al final.',
+    phrases: [
+      { en: 'Thank you for having me.', es: 'Gracias por recibirme.', alt: ['thanks for having me'] },
+      { en: "I've been working in sales for three years.", es: 'Llevo tres años trabajando en ventas.', note: 'Present perfect continuous: “llevo… haciendo…”.', alt: ['i have been working in sales for three years'] },
+      { en: "I'm responsible for customer service.", es: 'Estoy a cargo del servicio al cliente.', alt: ['i am responsible for customer service', "i'm in charge of customer service"] },
+      { en: 'My main strength is teamwork.', es: 'Mi principal fortaleza es el trabajo en equipo.', alt: ['my biggest strength is teamwork'] },
+      { en: "I'm a fast learner.", es: 'Aprendo rápido.', alt: ['i am a fast learner', 'i learn quickly'] },
+      { en: "I'm looking for new challenges.", es: 'Busco nuevos retos.', alt: ['i am looking for new challenges', "i'm looking for a new challenge"] },
+      { en: "I'd like to improve my English.", es: 'Me gustaría mejorar mi inglés.', alt: ['i would like to improve my english'] },
+      { en: 'What would a typical day look like?', es: '¿Cómo sería un día normal en el puesto?', alt: ['what does a typical day look like'] },
+      { en: 'When can I expect to hear from you?', es: '¿Cuándo puedo esperar su respuesta?', alt: ['when will i hear from you', 'when can i expect an answer'] },
+      { en: "I'm available to start next month.", es: 'Puedo empezar el próximo mes.', alt: ['i am available to start next month', 'i can start next month'] },
+    ],
+  },
+  {
+    id: 'pp-phone',
+    emoji: '📞',
+    title: 'Phone calls',
+    titleEs: 'Llamadas por teléfono',
+    level: 'B1',
+    intro: 'Por teléfono no hay gestos: estas frases te ayudan a controlar la conversación.',
+    phrases: [
+      { en: 'Hi, this is Camila calling from Bogotá.', es: 'Hola, habla Camila desde Bogotá.', note: 'Por teléfono se dice “this is…”, no “I am…”.', alt: ['hi this is camila from bogota', 'hello this is camila calling from bogota'] },
+      { en: 'Could I speak to Mr. Smith, please?', es: '¿Podría hablar con el señor Smith, por favor?', alt: ['can i speak to mr smith please', 'could i speak with mr smith please'] },
+      { en: 'Hold on a second, please.', es: 'Un momento, por favor (no cuelgue).', alt: ['hold on a moment please', 'just a second please'] },
+      { en: 'Sorry, the line is bad.', es: 'Perdón, la línea está mala.', alt: ['sorry the connection is bad', 'sorry the line is breaking up'] },
+      { en: 'Could you spell that, please?', es: '¿Me lo podría deletrear, por favor?', alt: ['can you spell that please', 'could you spell it please'] },
+      { en: 'Can I leave a message?', es: '¿Puedo dejar un mensaje?', alt: ['could i leave a message'] },
+      { en: "I'm calling about my order.", es: 'Llamo por mi pedido.', alt: ['i am calling about my order', "i'm calling about my order number"] },
+      { en: "I'll call you back later.", es: 'Te devuelvo la llamada más tarde.', alt: ['i will call you back later'] },
+      { en: 'Could you speak up a little?', es: '¿Podría hablar un poco más alto?', alt: ['can you speak up a little', 'could you speak a little louder'] },
+      { en: 'Thanks for calling. Bye!', es: 'Gracias por llamar. ¡Chao!', alt: ['thanks for calling bye', 'thank you for calling bye'] },
+    ],
+  },
+  {
+    id: 'pp-smalltalk',
+    emoji: '💬',
+    title: 'Small talk',
+    titleEs: 'Charla casual',
+    level: 'A2+',
+    intro: 'Romper el hielo, mantener una conversación y despedirte de forma natural.',
+    phrases: [
+      { en: 'How is it going?', es: '¿Cómo va todo?', alt: ["how's it going", 'how are things'] },
+      { en: 'Nice to meet you.', es: 'Mucho gusto.', alt: ['nice to meet you too', 'pleased to meet you'] },
+      { en: 'What do you do?', es: '¿A qué te dedicas?', note: 'No significa “¿qué haces ahora?”, sino “¿en qué trabajas?”.', alt: ['what do you do for a living'] },
+      { en: 'Where are you from?', es: '¿De dónde eres?' },
+      { en: 'How long have you lived here?', es: '¿Cuánto tiempo llevas viviendo aquí?', alt: ['how long have you been living here'] },
+      { en: 'What do you do in your free time?', es: '¿Qué haces en tu tiempo libre?', alt: ['what do you like to do in your free time'] },
+      { en: 'That sounds great!', es: '¡Suena genial!', alt: ['that sounds great', 'sounds great'] },
+      { en: 'Really? Tell me more.', es: '¿En serio? Cuéntame más.', alt: ['really tell me more'] },
+      { en: 'It was nice talking to you.', es: 'Fue un gusto hablar contigo.', alt: ['it was nice talking with you', 'nice talking to you'] },
+      { en: 'See you around!', es: '¡Nos vemos!', alt: ['see you later', 'see you soon'] },
+    ],
+  },
+]
+
+export const PHRASE_PACK_BY_ID = new Map(PHRASE_PACKS.map((p) => [p.id, p]))
