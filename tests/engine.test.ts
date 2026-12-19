@@ -159,3 +159,31 @@ describe('new words', async () => {
     expect(new Set(picked.map((p) => p.topic)).size).toBe(4)
   })
 })
+
+import { examEligibility, scoreExam } from '../src/engine/exam'
+
+describe('phase exams', () => {
+  const skillsAt = (rating: number, n: number) =>
+    Object.fromEntries(SKILLS.map((s) => [s, { rating, n }])) as Record<Skill, { rating: number; n: number }>
+  it('locks the exam until every gate skill has level and evidence', () => {
+    expect(examEligibility(1, skillsAt(35, 10), []).status).toBe('locked')
+    expect(examEligibility(1, skillsAt(25, 50), []).status).toBe('locked')
+    expect(examEligibility(1, skillsAt(35, 50), [])).toEqual({ status: 'ready', toPhase: 2 })
+    expect(examEligibility(6, skillsAt(99, 999), []).status).toBe('final')
+  })
+  it('applies a 24 h cooldown after failing', () => {
+    const now = 1_000_000_000_000
+    const failed = [{ toPhase: 2, at: now - 3_600_000, overall: 0.5, sections: { listening: 0.5, reading: 0.5, language: 0.5, speaking: 0.5 }, writingWords: 50, passed: false }]
+    expect(examEligibility(1, skillsAt(35, 50), failed, now).status).toBe('cooldown')
+    expect(examEligibility(1, skillsAt(35, 50), failed, now + 24 * 3_600_000).status).toBe('ready')
+  })
+  it('needs 70 % overall, 60 % per section and the writing task', () => {
+    const w = { listening: 6, reading: 4, language: 10, speaking: 3 }
+    expect(scoreExam({ listening: 0.83, reading: 0.75, language: 0.8, speaking: 0.67 }, w, true).passed).toBe(true)
+    expect(scoreExam({ listening: 0.83, reading: 0.75, language: 0.8, speaking: 0.67 }, w, false).passed).toBe(false)
+    const weak = scoreExam({ listening: 0.5, reading: 1, language: 0.9, speaking: 1 }, w, true)
+    expect(weak.passed).toBe(false)
+    expect(weak.weak).toEqual(['listening'])
+    expect(scoreExam({ listening: 0.67, reading: 0.75, language: 0.6, speaking: 0.67 }, w, true).passed).toBe(false)
+  })
+})

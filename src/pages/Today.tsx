@@ -9,6 +9,7 @@ import { db, type PlannedBlock } from '../db/db'
 import { dueCards, getProfile, getSkills } from '../db/repo'
 import { buildPlan, createSession, openSessionToday } from '../db/sessions'
 import { overallLevel } from '../engine/summary'
+import { examEligibility } from '../engine/exam'
 import { addDays, dayKey, formatMinutes, secondsByDay, startOfDay, startOfWeek, streak, STREAK_MIN_SECONDS } from '../engine/stats'
 import { BLOCK_LABEL } from './SessionRunner'
 
@@ -52,6 +53,7 @@ export default function Today() {
   const hasData = sessions.length > 0
   const prevWeekStart = addDays(weekStart, -7)
   const prevWeekActive = sessions.some((s) => s.startedAt >= prevWeekStart && s.startedAt < weekStart && s.activeSeconds > 0)
+  const examReady = examEligibility(profile.phase, skills, profile.examAttempts ?? []).status === 'ready'
   const reportReady = prevWeekActive && profile.lastReportSeen !== dayKey(prevWeekStart)
 
   return (
@@ -82,6 +84,12 @@ export default function Today() {
         </Link>
       </div>
 
+      {examReady && (
+        <Link to="/exam" className="mt-3 flex items-center justify-between rounded-2xl bg-accent-600 px-4 py-3 text-sm font-medium text-white">
+          <span>📝 Ya puedes hacer el examen de fase {profile.phase + 1}</span>
+          <span>→</span>
+        </Link>
+      )}
       {reportReady && (
         <Link to="/report?week=prev" className="mt-3 flex items-center justify-between rounded-2xl bg-accent-50 px-4 py-3 text-sm font-medium text-accent-700 dark:bg-accent-500/10 dark:text-accent-400">
           <span>📊 Tu informe de la semana pasada está listo</span>

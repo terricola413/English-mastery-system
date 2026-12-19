@@ -42,7 +42,7 @@ export interface AttemptInput {
   correct: boolean
   ms?: number
   sessionId?: string
-  source: 'diagnostic' | 'session' | 'review'
+  source: 'diagnostic' | 'session' | 'review' | 'exam'
   tag?: string
   given?: string
   expected?: string

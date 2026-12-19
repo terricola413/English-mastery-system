@@ -7,6 +7,8 @@ import { VOCAB, VOCAB_BY_ID } from '../src/content/vocab'
 import { ERROR_TAGS } from '../src/content/errorTags'
 import type { Exercise } from '../src/content/types'
 import { checkAnswer } from '../src/engine/answer'
+import { EXAMS } from '../src/content/exams'
+import { PHASES } from '../src/content/phases'
 
 const allExercises: Exercise[] = [
   ...GRAMMAR.flatMap((t) => [...t.comprehension, ...t.practice, ...t.check]),
@@ -14,6 +16,7 @@ const allExercises: Exercise[] = [
   ...READING.flatMap((r) => r.questions),
   ...DIAGNOSTIC_BANK.map((d) => d.q),
   ...DIAGNOSTIC_WRITING,
+  ...EXAMS.flatMap((e) => [...e.listening.flatMap((l) => l.questions), ...e.reading.questions, ...e.language]),
 ]
 
 describe('content integrity', () => {
@@ -49,6 +52,17 @@ describe('content integrity', () => {
       expect(t.practice.length, t.id).toBeGreaterThanOrEqual(5)
       expect(t.check.length, t.id).toBeGreaterThanOrEqual(4)
       expect(t.sayIt.length, t.id).toBeGreaterThanOrEqual(3)
+    }
+  })
+  it('there is one complete exam for every phase change', () => {
+    expect(EXAMS.map((e) => e.toPhase)).toEqual(PHASES.slice(1).map((p) => p.n))
+    for (const e of EXAMS) {
+      expect(e.listening.length, e.title).toBeGreaterThanOrEqual(2)
+      for (const l of e.listening) for (const line of l.lines) expect(l.speakers[line.speaker], `${e.title} ${line.speaker}`).toBeDefined()
+      expect(e.reading.questions.length).toBeGreaterThanOrEqual(4)
+      expect(e.language.length).toBeGreaterThanOrEqual(10)
+      expect(e.speaking.length).toBeGreaterThanOrEqual(3)
+      for (const s of e.speaking) expect(checkAnswer(s.answers[0], s.answers).correct).toBe(true)
     }
   })
   it('listening gaps, glossary and shadow lines point to real text', () => {

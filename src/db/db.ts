@@ -20,6 +20,8 @@ export interface Profile {
   voices?: Partial<Record<Accent, string>>
   /** Monday day key of the last weekly report the learner opened. */
   lastReportSeen?: string
+  /** Phase exam history (Stage E). */
+  examAttempts?: import('../engine/exam').ExamAttemptRow[]
 }
 
 export interface SkillRow {
@@ -47,7 +49,7 @@ export interface Attempt {
   correct: boolean
   ms?: number
   sessionId?: string
-  source: 'diagnostic' | 'session' | 'review'
+  source: 'diagnostic' | 'session' | 'review' | 'exam'
 }
 
 export interface ErrorRow {

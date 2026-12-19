@@ -12,7 +12,7 @@ export interface Phase {
   estimate: string
 }
 
-/** Core skills checked by phase gates (speaking/pronunciation added in Stage E with exams). */
+/** Core skills checked by phase gates. Speaking is assessed inside the phase exam. */
 export const GATE_SKILLS: Skill[] = ['listening', 'reading', 'vocabulary', 'grammar', 'writing']
 
 export const PHASES: Phase[] = [

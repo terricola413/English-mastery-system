@@ -12,6 +12,7 @@ import { confidence, ratingToLevel } from '../engine/rating'
 import { cardStatus } from '../engine/srs'
 import { addDays, dayKey, formatMinutes, secondsByDay, startOfWeek } from '../engine/stats'
 import { overallLevel } from '../engine/summary'
+import { examEligibility } from '../engine/exam'
 import { BLOCK_LABEL } from './SessionRunner'
 import { blockTitle } from './Today'
 
@@ -131,9 +132,30 @@ export default function Progress() {
               )
             })}
             <p className="pt-1 text-xs text-zinc-500">
-              El paso de fase exige nivel y suficiente evidencia en cada habilidad, más un examen de fase (Etapa E). Acumular lecciones no
+              El paso de fase exige nivel y suficiente evidencia en cada habilidad, y después aprobar el examen de fase. Acumular lecciones no
               basta. {phase.estimate}
             </p>
+            {(() => {
+              const e = examEligibility(profile.phase, skills, profile.examAttempts ?? [])
+              return (
+                <Link
+                  to="/exam"
+                  className={cx(
+                    'mt-2 flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium',
+                    e.status === 'ready' ? 'bg-accent-600 text-white' : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300',
+                  )}
+                >
+                  <span>
+                    {e.status === 'ready'
+                      ? `📝 Hacer el examen de fase ${nextPhase.n}`
+                      : e.status === 'cooldown'
+                        ? '📝 Examen: podrás repetirlo pronto'
+                        : '🔒 Examen de fase (bloqueado)'}
+                  </span>
+                  <span>→</span>
+                </Link>
+              )
+            })()}
           </div>
         )}
       </Card>

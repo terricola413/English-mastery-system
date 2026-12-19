@@ -6,6 +6,7 @@ import { getProfile } from './db/repo'
 import { useOnline, useProfile } from './hooks/useData'
 import Diagnostic from './pages/Diagnostic'
 import DiagnosticResult from './pages/DiagnosticResult'
+import Exam from './pages/Exam'
 import Library from './pages/Library'
 import Progress from './pages/Progress'
 import Report from './pages/Report'
@@ -76,7 +77,7 @@ function Shell() {
 
   if (profile === undefined) return <div className="p-8 text-center text-sm text-zinc-500">Cargando…</div>
 
-  const inFlow = loc.pathname.startsWith('/welcome') || loc.pathname.startsWith('/diagnostic') || loc.pathname.startsWith('/session')
+  const inFlow = loc.pathname.startsWith('/welcome') || loc.pathname.startsWith('/diagnostic') || loc.pathname.startsWith('/session') || loc.pathname.startsWith('/exam')
   if (!profile?.onboardingDone && !loc.pathname.startsWith('/welcome')) return <Navigate to="/welcome" replace />
   if (profile?.onboardingDone && !profile.diagnosticDone && !loc.pathname.startsWith('/diagnostic')) return <Navigate to="/diagnostic" replace />
 
@@ -96,6 +97,7 @@ function Shell() {
           <Route path="/session/:id" element={<SessionRunner />} />
           <Route path="/review" element={<ReviewPage />} />
           <Route path="/library" element={<Library />} />
+          <Route path="/exam" element={<Exam />} />
           <Route path="/report" element={<Report />} />
           <Route path="/progress" element={<Progress />} />
           <Route path="/settings" element={<Settings />} />

@@ -19,7 +19,7 @@ export function ExerciseRunner({
   title,
   source = 'session',
 }: {
-  source?: 'session' | 'diagnostic'
+  source?: 'session' | 'diagnostic' | 'exam'
   exercises: Exercise[]
   sessionId?: string
   skillFor?: (ex: Exercise) => Skill
