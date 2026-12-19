@@ -201,7 +201,7 @@ export function ListeningBlock({ block, sessionId, onComplete }: BlockProps) {
               <div className="flex items-start gap-2">
                 <div className="flex-1">
                   <span className="text-xs font-semibold text-zinc-500">{l.speaker}</span>
-                  <p className="text-[15px] leading-relaxed">
+                  <p className="text-[0.9375rem] leading-relaxed">
                     <TapWords text={l.text} idPrefix={`l${i}`} glossary={item.glossary} selected={wordSel?.key} onPick={setWordSel} />
                   </p>
                   {showEs.has(i) && <p className="mt-0.5 text-sm text-zinc-500">{l.es}</p>}
@@ -314,7 +314,7 @@ export function ListeningBlock({ block, sessionId, onComplete }: BlockProps) {
           <Button variant="secondary" onClick={() => speak(item.lines[gap.line].text, { accent: item.speakers[item.lines[gap.line].speaker], rate: r })}>
             ▶ Escuchar la frase
           </Button>
-          <p className="rounded-lg bg-zinc-50 p-3 text-[15px] dark:bg-zinc-800/50">
+          <p className="rounded-lg bg-zinc-50 p-3 text-[0.9375rem] dark:bg-zinc-800/50">
             {item.lines[gap.line].text.replace(gap.text, '_____')}
           </p>
           {gapRes === null ? (
@@ -339,7 +339,7 @@ export function ListeningBlock({ block, sessionId, onComplete }: BlockProps) {
                 onChange={(e) => setGapText(e.target.value)}
                 autoCapitalize="off"
                 autoCorrect="off"
-                className="min-w-0 flex-1 rounded-xl bg-white px-4 py-3 text-[16px] ring-1 ring-zinc-200 outline-none focus:ring-2 focus:ring-accent-500 dark:bg-zinc-900 dark:ring-zinc-700"
+                className="min-w-0 flex-1 rounded-xl bg-white px-4 py-3 text-[1rem] ring-1 ring-zinc-200 outline-none focus:ring-2 focus:ring-accent-500 dark:bg-zinc-900 dark:ring-zinc-700"
               />
               <Button type="submit">OK</Button>
             </form>

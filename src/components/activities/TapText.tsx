@@ -83,7 +83,7 @@ export function WordSheet({ sel, sourceId, onClose }: { sel: TapSelection | null
                     <span className="ml-2 text-sm font-normal text-zinc-500">de “{sel.look.lemma}”</span>
                   )}
                 </p>
-                <p className="mt-0.5 text-[15px]">
+                <p className="mt-0.5 text-[0.9375rem]">
                   {sel.look.es ?? (/^[A-ZÀ-Ý]/.test(sel.look.word) ? 'Nombre propio (persona, lugar o marca).' : 'Sin traducción en el diccionario de la app.')}
                 </p>
               </div>
@@ -96,7 +96,7 @@ export function WordSheet({ sel, sourceId, onClose }: { sel: TapSelection | null
                 Aquí forma parte de <strong>{sel.look.phrase.en}</strong>: {sel.look.phrase.es}
               </p>
             )}
-            <p className="text-[11px] text-zinc-500">Significado general: el sentido exacto depende de la frase.</p>
+            <p className="text-[0.6875rem] text-zinc-500">Significado general: el sentido exacto depende de la frase.</p>
             <div className="flex flex-wrap gap-2">
               <Button variant="secondary" className="min-h-10 px-3 py-1.5 text-sm" onClick={() => void speak(sel.look.word, { rate: 0.85 }).catch(() => {})}>
                 🔊 Palabra
@@ -143,7 +143,7 @@ export function TapText({ paragraphs, glossary = [], sourceId }: { paragraphs: s
   const [sel, setSel] = useState<TapSelection | null>(null)
   return (
     <>
-      <div className="space-y-3 text-[16px] leading-relaxed">
+      <div className="space-y-3 text-[1rem] leading-relaxed">
         {paragraphs.map((p, pi) => (
           <p key={pi}>
             {sentencesOf(p).map((s, si) => (

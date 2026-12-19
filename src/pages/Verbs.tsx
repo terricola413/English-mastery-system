@@ -87,7 +87,7 @@ function VerbQuestion({ v, n, total, onDone }: { v: IrregularVerb; n: number; to
     setRes(r)
     sayVerb(v)
   }
-  const input = 'w-full rounded-xl bg-white px-4 py-3 text-[16px] ring-1 ring-zinc-200 outline-none focus:ring-2 focus:ring-accent-500 disabled:opacity-80 dark:bg-zinc-900 dark:ring-zinc-700'
+  const input = 'w-full rounded-xl bg-white px-4 py-3 text-[1rem] ring-1 ring-zinc-200 outline-none focus:ring-2 focus:ring-accent-500 disabled:opacity-80 dark:bg-zinc-900 dark:ring-zinc-700'
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">

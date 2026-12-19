@@ -24,6 +24,17 @@ import Today from './pages/Today'
 import Welcome from './pages/Welcome'
 import { setPreferredVoices } from './speech/tts'
 
+export const FONT_SCALE_KEY = 'ems-font-scale'
+export function applyFontScale(scale: number | undefined) {
+  const s = scale && scale >= 1 ? scale : 1
+  document.documentElement.style.fontSize = `${s * 100}%`
+  try {
+    localStorage.setItem(FONT_SCALE_KEY, String(s))
+  } catch {
+    /* private mode */
+  }
+}
+
 function useTheme(theme: 'system' | 'light' | 'dark' | undefined) {
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)')
@@ -56,7 +67,7 @@ function BottomNav() {
             to={n.to}
             end={n.to === '/'}
             className={({ isActive }) =>
-              cx('flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium', isActive ? 'text-accent-600 dark:text-accent-400' : 'text-zinc-500')
+              cx('flex flex-1 flex-col items-center gap-1 py-2.5 text-[0.6875rem] font-medium', isActive ? 'text-accent-600 dark:text-accent-400' : 'text-zinc-500')
             }
           >
             <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -75,6 +86,9 @@ function Shell() {
   const online = useOnline()
   const loc = useLocation()
   useTheme(profile?.theme)
+  useEffect(() => {
+    if (profile) applyFontScale(profile.fontScale)
+  }, [profile?.fontScale]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => setPreferredVoices(profile?.voices), [profile?.voices])
 
   useEffect(() => {

@@ -20,7 +20,7 @@ export default function Welcome() {
         <div>
           <div className="mb-8 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-600 text-lg font-bold text-white">EM</div>
           <h1 className="text-3xl font-semibold leading-tight tracking-tight">English Mastery System</h1>
-          <p className="mt-3 text-[17px] text-zinc-600 dark:text-zinc-300">
+          <p className="mt-3 text-[1.0625rem] text-zinc-600 dark:text-zinc-300">
             Tu sistema personal para pasar de A2 a un B1 sólido, y después a B2.
           </p>
           <p className="mt-4 text-sm text-zinc-500">

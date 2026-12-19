@@ -82,7 +82,7 @@ export default function Phrases() {
               const k = cardKey(pack.id, p)
               return (
                 <div key={p.en} className="space-y-1.5 py-3">
-                  <p className="text-[16px] font-medium">{p.en}</p>
+                  <p className="text-[1rem] font-medium">{p.en}</p>
                   <p className="text-sm text-zinc-500">{p.es}</p>
                   {p.note && <p className="text-xs text-accent-700 dark:text-accent-400">💡 {p.note}</p>}
                   <div className="flex flex-wrap items-center gap-2 pt-0.5">

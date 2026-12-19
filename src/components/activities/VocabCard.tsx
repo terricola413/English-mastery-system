@@ -34,7 +34,7 @@ export function VocabCard({ v }: { v: VocabItem }) {
         </div>
         <div>
           <dt className="text-xs text-zinc-500">Estructura</dt>
-          <dd className="font-mono text-[13px]">{v.structure}</dd>
+          <dd className="font-mono text-[0.8125rem]">{v.structure}</dd>
         </div>
         <div>
           <dt className="text-xs text-zinc-500">Se combina con</dt>
@@ -49,7 +49,7 @@ export function VocabCard({ v }: { v: VocabItem }) {
         ].filter((e) => e.t).map((e) => (
           <div key={e.k} className="flex items-center gap-2 rounded-lg bg-zinc-50 px-3 py-2 dark:bg-zinc-800/60">
             <span className="w-4 text-center text-sm font-semibold text-zinc-400">{e.k}</span>
-            <span className="flex-1 text-[15px]">{e.t}</span>
+            <span className="flex-1 text-[0.9375rem]">{e.t}</span>
             <SpeakButton text={e.t} className="h-8 px-2" />
           </div>
         ))}

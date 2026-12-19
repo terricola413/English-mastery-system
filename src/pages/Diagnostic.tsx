@@ -98,7 +98,7 @@ export default function Diagnostic() {
           </p>
           {item.skill === 'listening' && <ListeningStimulus key={item.id} item={item} />}
           {item.skill === 'reading' && item.stimulus && (
-            <blockquote className="mb-5 rounded-xl bg-zinc-100 p-4 text-[15px] leading-relaxed dark:bg-zinc-800">{item.stimulus.text}</blockquote>
+            <blockquote className="mb-5 rounded-xl bg-zinc-100 p-4 text-[0.9375rem] leading-relaxed dark:bg-zinc-800">{item.stimulus.text}</blockquote>
           )}
           <ExerciseView
             key={item.id}
@@ -161,7 +161,7 @@ export default function Diagnostic() {
                 key={i}
                 onClick={() => setCanDo(canDo.map((v, j) => (j === i ? !v : v)))}
                 className={cx(
-                  'flex w-full items-start gap-3 rounded-xl p-3 text-left text-[15px] ring-1',
+                  'flex w-full items-start gap-3 rounded-xl p-3 text-left text-[0.9375rem] ring-1',
                   canDo[i] ? 'bg-accent-50 ring-accent-400 dark:bg-accent-500/10' : 'ring-zinc-200 dark:ring-zinc-700',
                 )}
               >

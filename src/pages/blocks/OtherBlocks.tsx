@@ -173,12 +173,12 @@ export function ReadingBlock({ block, sessionId, onComplete }: BlockProps) {
       )}
       {step === 'summary' && (
         <Card className="space-y-3">
-          <p className="text-[15px] font-medium">{item.summaryPrompt}</p>
+          <p className="text-[0.9375rem] font-medium">{item.summaryPrompt}</p>
           <textarea
             rows={4}
             value={summary}
             onChange={(e) => setSummary(e.target.value)}
-            className="w-full rounded-xl bg-white p-3 text-[16px] ring-1 ring-zinc-200 outline-none focus:ring-2 focus:ring-accent-500 dark:bg-zinc-900 dark:ring-zinc-700"
+            className="w-full rounded-xl bg-white p-3 text-[1rem] ring-1 ring-zinc-200 outline-none focus:ring-2 focus:ring-accent-500 dark:bg-zinc-900 dark:ring-zinc-700"
             placeholder="Write in English…"
           />
           <p className="text-xs text-zinc-500">Tu texto se guarda en tu historial de escritura.</p>

@@ -34,7 +34,7 @@ function RecallCard({ card, onGraded }: { card: CardRow; onGraded: (g: Grade, co
       <div>
         <p className="text-xs uppercase tracking-wide text-zinc-500">Recuerda la expresión en inglés</p>
         <p className="mt-1 text-lg font-medium">{es}</p>
-        {prompt && <p className="mt-2 rounded-lg bg-zinc-100 px-3 py-2 text-[15px] dark:bg-zinc-800">{prompt}</p>}
+        {prompt && <p className="mt-2 rounded-lg bg-zinc-100 px-3 py-2 text-[0.9375rem] dark:bg-zinc-800">{prompt}</p>}
       </div>
       {!res ? (
         <form
@@ -53,7 +53,7 @@ function RecallCard({ card, onGraded }: { card: CardRow; onGraded: (g: Grade, co
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck={false}
-            className="w-full rounded-xl bg-white px-4 py-3 text-[16px] ring-1 ring-zinc-200 outline-none focus:ring-2 focus:ring-accent-500 dark:bg-zinc-900 dark:ring-zinc-700"
+            className="w-full rounded-xl bg-white px-4 py-3 text-[1rem] ring-1 ring-zinc-200 outline-none focus:ring-2 focus:ring-accent-500 dark:bg-zinc-900 dark:ring-zinc-700"
             placeholder="Escribe sin mirar"
           />
           <div className="flex gap-2">

@@ -212,13 +212,13 @@ function VocabList() {
           setLimit(40)
         }}
         placeholder="Buscar en inglés o español…"
-        className="mb-2 w-full rounded-xl bg-white px-3 py-2.5 text-[16px] ring-1 ring-zinc-200 outline-none focus:ring-accent-500 dark:bg-zinc-900 dark:ring-zinc-700"
+        className="mb-2 w-full rounded-xl bg-white px-3 py-2.5 text-[1rem] ring-1 ring-zinc-200 outline-none focus:ring-accent-500 dark:bg-zinc-900 dark:ring-zinc-700"
       />
       <select
         value={topic}
         onChange={(e) => setTopic(e.target.value)}
         aria-label="Tema"
-        className="mb-2 w-full rounded-xl bg-white px-3 py-2.5 text-[16px] ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-700"
+        className="mb-2 w-full rounded-xl bg-white px-3 py-2.5 text-[1rem] ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-700"
       >
         <option value="all">Todos los temas</option>
         {topicsList.map((t) => (
@@ -383,7 +383,7 @@ export default function Library() {
             key={t.id}
             onClick={() => setParams({ tab: t.id }, { replace: true })}
             className={cx(
-              'rounded-lg py-1.5 text-[13px] font-medium',
+              'rounded-lg py-1.5 text-[0.8125rem] font-medium',
               tab === t.id ? 'bg-white shadow-sm dark:bg-zinc-800' : 'text-zinc-500',
             )}
           >

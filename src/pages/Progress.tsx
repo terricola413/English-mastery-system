@@ -226,7 +226,7 @@ export default function Progress() {
       <Card>
         <div className="grid grid-cols-7 gap-1.5">
           {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((d) => (
-            <span key={d} className="text-center text-[10px] text-zinc-400">
+            <span key={d} className="text-center text-[0.625rem] text-zinc-400">
               {d}
             </span>
           ))}
@@ -260,7 +260,7 @@ export default function Progress() {
         ).map(([l, v]) => (
           <div key={l}>
             <p className="text-lg font-semibold tabular-nums">{v}</p>
-            <p className="text-[10px] text-zinc-500">{l}</p>
+            <p className="text-[0.625rem] text-zinc-500">{l}</p>
           </div>
         ))}
       </Card>

@@ -157,7 +157,7 @@ function Writing({ exam, onDone }: { exam: PhaseExam; onDone: (words: number) =>
         onChange={(e) => setText(e.target.value)}
         rows={9}
         autoCapitalize="sentences"
-        className="w-full rounded-xl bg-white p-3 text-[16px] ring-1 ring-zinc-200 outline-none focus:ring-accent-500 dark:bg-zinc-900 dark:ring-zinc-700"
+        className="w-full rounded-xl bg-white p-3 text-[1rem] ring-1 ring-zinc-200 outline-none focus:ring-accent-500 dark:bg-zinc-900 dark:ring-zinc-700"
         placeholder="Escribe en inglés…"
       />
       <p className={enough ? 'text-sm text-emerald-600' : 'text-sm text-zinc-500'}>
@@ -418,7 +418,7 @@ export default function Exam() {
           <Card>
             <h2 className="text-lg font-semibold">{exam.reading.title}</h2>
             {exam.reading.paragraphs.map((p, i) => (
-              <p key={i} className="mt-2 text-[15px] leading-relaxed">
+              <p key={i} className="mt-2 text-[0.9375rem] leading-relaxed">
                 {p}
               </p>
             ))}

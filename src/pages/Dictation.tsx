@@ -106,7 +106,7 @@ function Line({ item, idx, n, total, onDone }: { item: ListeningItem; idx: numbe
             spellCheck={false}
             lang="en"
             placeholder="Escribe la frase en inglés…"
-            className="w-full rounded-xl bg-white p-3 text-[16px] ring-1 ring-zinc-200 outline-none focus:ring-2 focus:ring-accent-500 dark:bg-zinc-900 dark:ring-zinc-700"
+            className="w-full rounded-xl bg-white p-3 text-[1rem] ring-1 ring-zinc-200 outline-none focus:ring-2 focus:ring-accent-500 dark:bg-zinc-900 dark:ring-zinc-700"
           />
           <div className="flex gap-2">
             <Button type="button" variant="ghost" onClick={() => check('')}>
@@ -139,7 +139,7 @@ function Line({ item, idx, n, total, onDone }: { item: ListeningItem; idx: numbe
           </Button>
         </div>
       )}
-      <p className="text-right text-[11px] text-zinc-400">Reproducciones: {plays}</p>
+      <p className="text-right text-[0.6875rem] text-zinc-400">Reproducciones: {plays}</p>
     </div>
   )
 }
@@ -183,7 +183,7 @@ export default function Dictation() {
       {!started && (
         <div className="space-y-4">
           <h1 className="text-2xl font-semibold tracking-tight">{item.title}</h1>
-          <Card className="space-y-2 text-[15px]">
+          <Card className="space-y-2 text-[0.9375rem]">
             <p>{item.situation}</p>
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
               Vas a escuchar {lines.length} frases de este audio, una por una, y escribir cada una. Al comprobar verás qué palabras captaste y cuáles no.

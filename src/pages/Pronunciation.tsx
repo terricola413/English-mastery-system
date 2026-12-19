@@ -231,7 +231,7 @@ export default function Pronunciation() {
       {step === 'learn' && (
         <div className="space-y-4">
           <h1 className="text-2xl font-semibold tracking-tight">{set.titleEs}</h1>
-          <Card className="space-y-2 text-[15px]">
+          <Card className="space-y-2 text-[0.9375rem]">
             {set.explanation.map((p) => (
               <p key={p}>{p}</p>
             ))}

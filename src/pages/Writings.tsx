@@ -40,7 +40,7 @@ function Stats({ text }: { text: string }) {
       ].map(([v, l]) => (
         <div key={l} className="rounded-lg bg-zinc-50 py-1.5 dark:bg-zinc-800/50">
           <p className="text-sm font-semibold tabular-nums">{v}</p>
-          <p className="text-[10px] text-zinc-500">{l}</p>
+          <p className="text-[0.625rem] text-zinc-500">{l}</p>
         </div>
       ))}
     </div>
@@ -63,14 +63,14 @@ function Entry({ w, versions }: { w: Writing; versions: number }) {
           <span className="shrink-0 text-xs text-zinc-500">{new Date(w.at).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })}</span>
         </div>
         <p className="mt-1.5 line-clamp-2 text-sm text-zinc-600 dark:text-zinc-400">{w.text}</p>
-        <p className="mt-1 text-[11px] text-zinc-400">
+        <p className="mt-1 text-[0.6875rem] text-zinc-400">
           {s.words} palabras{versions > 1 ? ` · ${versions} versiones de este tema` : ''} {open ? '▲' : '▼'}
         </p>
       </button>
       {open && (
         <div className="space-y-3 px-4 pb-4">
           <p className="text-xs text-zinc-500">Tarea: {w.prompt}</p>
-          <p className="whitespace-pre-wrap rounded-xl bg-white p-3 text-[15px] leading-relaxed ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">{w.text}</p>
+          <p className="whitespace-pre-wrap rounded-xl bg-white p-3 text-[0.9375rem] leading-relaxed ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">{w.text}</p>
           <Stats text={w.text} />
           {s.connectors.length > 0 && <p className="text-xs text-zinc-500">Conectores usados: {s.connectors.join(', ')}</p>}
           {src.model && (
@@ -105,7 +105,7 @@ function Entry({ w, versions }: { w: Writing; versions: number }) {
                 rows={7}
                 autoCapitalize="sentences"
                 lang="en"
-                className="w-full rounded-xl bg-white p-3 text-[16px] ring-1 ring-zinc-200 outline-none focus:ring-2 focus:ring-accent-500 dark:bg-zinc-900 dark:ring-zinc-700"
+                className="w-full rounded-xl bg-white p-3 text-[1rem] ring-1 ring-zinc-200 outline-none focus:ring-2 focus:ring-accent-500 dark:bg-zinc-900 dark:ring-zinc-700"
               />
               <div className="flex gap-2">
                 <Button variant="ghost" onClick={() => setRewrite(null)}>

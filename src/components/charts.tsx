@@ -30,16 +30,16 @@ export function LineChart({ xs, series, height = 180 }: { xs: string[]; series: 
       {LEVEL_LINES.filter((l) => l.y > minY && l.y < maxY).map((l) => (
         <g key={l.label}>
           <line x1={pad.l} x2={W - pad.r} y1={y(l.y)} y2={y(l.y)} className="stroke-zinc-200 dark:stroke-zinc-800" strokeDasharray="3 3" />
-          <text x={pad.l - 4} y={y(l.y) + 3} textAnchor="end" className="fill-zinc-400 text-[9px]">
+          <text x={pad.l - 4} y={y(l.y) + 3} textAnchor="end" className="fill-zinc-400 text-[0.5625rem]">
             {l.label}
           </text>
         </g>
       ))}
       {xs.length > 0 && (
         <>
-          <text x={pad.l} y={H - 4} className="fill-zinc-400 text-[9px]">{xs[0].slice(5)}</text>
+          <text x={pad.l} y={H - 4} className="fill-zinc-400 text-[0.5625rem]">{xs[0].slice(5)}</text>
           {xs.length > 1 && (
-            <text x={W - pad.r} y={H - 4} textAnchor="end" className="fill-zinc-400 text-[9px]">{xs[xs.length - 1].slice(5)}</text>
+            <text x={W - pad.r} y={H - 4} textAnchor="end" className="fill-zinc-400 text-[0.5625rem]">{xs[xs.length - 1].slice(5)}</text>
           )}
         </>
       )}
@@ -81,7 +81,7 @@ export function BarChart({ data, goal, height = 120 }: { data: { label: string; 
             rx={3}
             className={d.value > 0 ? 'fill-accent-500' : 'fill-zinc-200 dark:fill-zinc-800'}
           />
-          <text x={pad.l + i * bw + bw / 2} y={H - 3} textAnchor="middle" className="fill-zinc-400 text-[9px]">
+          <text x={pad.l + i * bw + bw / 2} y={H - 3} textAnchor="middle" className="fill-zinc-400 text-[0.5625rem]">
             {d.label}
           </text>
         </g>

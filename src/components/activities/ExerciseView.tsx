@@ -118,7 +118,7 @@ export function ExerciseView({
                   submit(o, i === ex.answer, ex.options[ex.answer])
                 }}
                 className={cx(
-                  'min-h-12 rounded-xl px-4 py-3 text-left text-[15px] ring-1 transition',
+                  'min-h-12 rounded-xl px-4 py-3 text-left text-[0.9375rem] ring-1 transition',
                   !done && 'bg-white ring-zinc-200 hover:ring-accent-400 dark:bg-zinc-900 dark:ring-zinc-700',
                   done && hideFeedback && isChoice && 'bg-accent-50 ring-2 ring-accent-500 dark:bg-accent-500/15',
                   done && hideFeedback && !isChoice && 'opacity-50 ring-zinc-200 dark:ring-zinc-800',
@@ -150,7 +150,7 @@ export function ExerciseView({
             autoCorrect="off"
             spellCheck={false}
             placeholder="Escribe tu respuesta"
-            className="w-full rounded-xl bg-white px-4 py-3 text-[16px] ring-1 ring-zinc-200 outline-none focus:ring-2 focus:ring-accent-500 dark:bg-zinc-900 dark:ring-zinc-700"
+            className="w-full rounded-xl bg-white px-4 py-3 text-[1rem] ring-1 ring-zinc-200 outline-none focus:ring-2 focus:ring-accent-500 dark:bg-zinc-900 dark:ring-zinc-700"
           />
         </form>
       )}
@@ -163,7 +163,7 @@ export function ExerciseView({
                 key={k}
                 disabled={done}
                 onClick={() => setPicked(picked.filter((_, j) => j !== k))}
-                className="rounded-lg bg-accent-50 px-3 py-2 text-[15px] text-accent-700 dark:bg-accent-500/15 dark:text-accent-400"
+                className="rounded-lg bg-accent-50 px-3 py-2 text-[0.9375rem] text-accent-700 dark:bg-accent-500/15 dark:text-accent-400"
               >
                 {ex.words[idx]}
               </button>
@@ -176,7 +176,7 @@ export function ExerciseView({
                 disabled={done || picked.includes(i)}
                 onClick={() => setPicked([...picked, i])}
                 className={cx(
-                  'rounded-lg px-3 py-2 text-[15px] ring-1 ring-zinc-200 dark:ring-zinc-700',
+                  'rounded-lg px-3 py-2 text-[0.9375rem] ring-1 ring-zinc-200 dark:ring-zinc-700',
                   picked.includes(i) ? 'opacity-30' : 'bg-white dark:bg-zinc-900',
                 )}
               >

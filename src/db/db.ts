@@ -12,6 +12,8 @@ export interface Profile {
   dailyMinutes: number
   weeklyDaysGoal: number
   theme: 'system' | 'light' | 'dark'
+  /** Text size multiplier (1 = normal). Never below 1 so inputs stay ≥ 16 px and iOS doesn't zoom. */
+  fontScale?: number
   /** Multiplier applied on top of each audio's own speed. */
   voiceRate: number
   phase: number

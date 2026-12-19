@@ -22,7 +22,7 @@ export function Button({
   return (
     <button
       className={cx(
-        'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[15px] font-medium transition active:scale-[0.98] disabled:opacity-60',
+        'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[0.9375rem] font-medium transition active:scale-[0.98] disabled:opacity-60',
         styles[variant],
         full && 'w-full',
         className,

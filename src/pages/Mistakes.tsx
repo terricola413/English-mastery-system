@@ -71,7 +71,7 @@ function Group({ g, practiced }: { g: MistakeGroup; practiced?: number }) {
                       Sin respuesta → <strong className="text-emerald-700 dark:text-emerald-300">{x.expected}</strong>
                     </p>
                   )}
-                  <p className="mt-0.5 text-[11px] text-zinc-400">{new Date(x.at).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })}</p>
+                  <p className="mt-0.5 text-[0.6875rem] text-zinc-400">{new Date(x.at).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })}</p>
                 </div>
               ))}
             </div>

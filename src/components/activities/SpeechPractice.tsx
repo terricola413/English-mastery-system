@@ -93,7 +93,7 @@ export function DictationInput({ onSubmit, placeholder, hint = true }: { onSubmi
           autoCapitalize="off"
           autoCorrect="off"
           lang="en"
-          className="min-w-0 flex-1 rounded-xl bg-white px-4 py-3 text-[16px] ring-1 ring-zinc-200 outline-none focus:ring-2 focus:ring-accent-500 dark:bg-zinc-900 dark:ring-zinc-700"
+          className="min-w-0 flex-1 rounded-xl bg-white px-4 py-3 text-[1rem] ring-1 ring-zinc-200 outline-none focus:ring-2 focus:ring-accent-500 dark:bg-zinc-900 dark:ring-zinc-700"
           placeholder={placeholder}
         />
         <Button type="submit" disabled={!text.trim()}>

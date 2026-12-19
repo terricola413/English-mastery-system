@@ -63,7 +63,7 @@ export default function DiagnosticResult() {
                 </span>
               </div>
               <ProgressBar value={has ? r.rating / 100 : 0} className="mt-1.5" tone={has ? 'accent' : 'zinc'} />
-              {has && !r.selfAssessed && <p className="mt-1 text-[11px] text-zinc-400">Confianza {confidence(r.n)}</p>}
+              {has && !r.selfAssessed && <p className="mt-1 text-[0.6875rem] text-zinc-400">Confianza {confidence(r.n)}</p>}
             </div>
           )
         })}

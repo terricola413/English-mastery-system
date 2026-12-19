@@ -84,6 +84,21 @@ export default function Settings() {
           ]}
           onChange={(v) => updateProfile({ theme: v })}
         />
+        <div className="mt-4">
+          <p className="mb-1.5 text-sm font-medium">Tamaño de letra</p>
+          <Segmented
+            value={profile.fontScale ?? 1}
+            options={[
+              { v: 1, label: 'Normal' },
+              { v: 1.125, label: 'Grande' },
+              { v: 1.25, label: 'Muy grande' },
+            ]}
+            onChange={(v) => updateProfile({ fontScale: v })}
+          />
+          <p className="mt-2 rounded-xl bg-zinc-50 p-3 text-[0.9375rem] leading-relaxed dark:bg-zinc-800/50">
+            I usually go to work by bus. <span className="text-zinc-500">· Normalmente voy al trabajo en bus.</span>
+          </p>
+        </div>
       </Card>
 
       <SectionTitle>Audio y voz</SectionTitle>
@@ -116,7 +131,7 @@ export default function Settings() {
                         <select
                           value={current?.name ?? ''}
                           onChange={(e) => updateProfile({ voices: { ...profile.voices, [a]: e.target.value } })}
-                          className="min-w-0 flex-1 rounded-lg bg-white px-3 py-2 text-[15px] ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-700"
+                          className="min-w-0 flex-1 rounded-lg bg-white px-3 py-2 text-[0.9375rem] ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-700"
                         >
                           {list.map((v) => (
                             <option key={v.name} value={v.name}>
@@ -243,7 +258,7 @@ export default function Settings() {
 
       <SectionTitle>Acerca de</SectionTitle>
       <Card className="text-sm text-zinc-600 dark:text-zinc-400">
-        English Mastery System v0.17 (Etapa B). Aplicación independiente: funciona sin Claude, sin cuentas y sin conexión (excepto el
+        English Mastery System v0.18 (Etapa B). Aplicación independiente: funciona sin Claude, sin cuentas y sin conexión (excepto el
         reconocimiento de voz). Las funciones con IA son opcionales y aún no están activadas.
       </Card>
     </div>

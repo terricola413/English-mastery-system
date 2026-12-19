@@ -88,7 +88,7 @@ export function VoiceCompare({ text, accent = 'en-US', compact = false }: { text
         </div>
       )}
       {err && <Notice tone="amber">{err}</Notice>}
-      <p className="text-[11px] text-zinc-500">
+      <p className="text-[0.6875rem] text-zinc-500">
         {url
           ? '“Los dos” pone primero el modelo y luego tu voz. Fíjate en el ritmo, los sonidos finales y qué palabras se unen.'
           : 'Graba hasta 15 segundos. Tu grabación no se califica ni se guarda: es solo para que te escuches.'}

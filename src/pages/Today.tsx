@@ -85,7 +85,7 @@ export default function Today() {
             {st > 0 && todayCounts ? '🔥 ' : ''}
             {st} <span className="text-sm font-normal text-zinc-500">{st === 1 ? 'día' : 'días'}</span>
           </p>
-          <p className="mt-1 text-[11px] text-zinc-500">{best > st ? `Récord: ${best}` : st > 0 ? `Meta: ${nextMilestone(st)}` : 'Mín. 5 min/día'}</p>
+          <p className="mt-1 text-[0.6875rem] text-zinc-500">{best > st ? `Récord: ${best}` : st > 0 ? `Meta: ${nextMilestone(st)}` : 'Mín. 5 min/día'}</p>
         </Card>
         <Link to="/review">
           <Card className="h-full p-3">
@@ -187,12 +187,12 @@ export default function Today() {
             const isToday = dayKey(d) === dayKey()
             return (
               <div key={d} className="flex flex-col items-center gap-1.5">
-                <span className={cx('text-[11px]', isToday ? 'font-semibold text-accent-600' : 'text-zinc-400')}>
+                <span className={cx('text-[0.6875rem]', isToday ? 'font-semibold text-accent-600' : 'text-zinc-400')}>
                   {new Date(d).toLocaleDateString('es-CO', { weekday: 'narrow' })}
                 </span>
                 <span
                   className={cx(
-                    'h-8 w-8 rounded-full text-center text-[11px] leading-8',
+                    'h-8 w-8 rounded-full text-center text-[0.6875rem] leading-8',
                     sec >= profile.dailyMinutes * 60 ? 'bg-accent-600 text-white' : sec >= STREAK_MIN_SECONDS ? 'bg-accent-100 text-accent-700 dark:bg-accent-500/20 dark:text-accent-400' : 'bg-zinc-100 text-zinc-400 dark:bg-zinc-800',
                   )}
                 >

@@ -57,7 +57,7 @@ export function LessonBlock({ block, sessionId, onComplete }: BlockProps) {
           <Notice tone="accent">
             <span className="font-semibold">Objetivo:</span> {t.objective}
           </Notice>
-          <div className="space-y-2 text-[15px] leading-relaxed">
+          <div className="space-y-2 text-[0.9375rem] leading-relaxed">
             {t.explanation.map((p, i) => (
               <p key={i}>{p}</p>
             ))}
@@ -66,7 +66,7 @@ export function LessonBlock({ block, sessionId, onComplete }: BlockProps) {
             {t.structure.map((s) => (
               <div key={s.label} className="rounded-lg bg-zinc-50 px-3 py-2 dark:bg-zinc-800/60">
                 <p className="text-xs text-zinc-500">{s.label}</p>
-                <p className="font-mono text-[13px]">{s.form}</p>
+                <p className="font-mono text-[0.8125rem]">{s.form}</p>
               </div>
             ))}
           </div>
@@ -82,7 +82,7 @@ export function LessonBlock({ block, sessionId, onComplete }: BlockProps) {
             {t.examples.map((e) => (
               <div key={e.en} className="flex items-start gap-2 rounded-lg bg-zinc-50 p-3 dark:bg-zinc-800/60">
                 <div className="flex-1">
-                  <p className="text-[15px] font-medium">{e.en}</p>
+                  <p className="text-[0.9375rem] font-medium">{e.en}</p>
                   <p className="text-sm text-zinc-500">{e.es}</p>
                 </div>
                 <SpeakButton text={e.en} className="h-8 px-2" />
@@ -156,14 +156,14 @@ export function LessonBlock({ block, sessionId, onComplete }: BlockProps) {
 
       {step === 5 && (
         <Card className="space-y-3">
-          <p className="text-[15px] font-medium">{t.production.promptEs}</p>
+          <p className="text-[0.9375rem] font-medium">{t.production.promptEs}</p>
           <textarea
             value={writing}
             onChange={(e) => setWriting(e.target.value)}
             disabled={submitted}
             rows={5}
             autoCapitalize="sentences"
-            className="w-full rounded-xl bg-white p-3 text-[16px] ring-1 ring-zinc-200 outline-none focus:ring-2 focus:ring-accent-500 dark:bg-zinc-900 dark:ring-zinc-700"
+            className="w-full rounded-xl bg-white p-3 text-[1rem] ring-1 ring-zinc-200 outline-none focus:ring-2 focus:ring-accent-500 dark:bg-zinc-900 dark:ring-zinc-700"
             placeholder="Escribe en inglés…"
           />
           {!submitted ? (
@@ -194,7 +194,7 @@ export function LessonBlock({ block, sessionId, onComplete }: BlockProps) {
               ))}
               <div className="rounded-lg bg-zinc-50 p-3 dark:bg-zinc-800/60">
                 <p className="text-xs text-zinc-500">Un modelo posible (compáralo, no lo copies)</p>
-                <p className="mt-1 text-[15px]">{t.production.model}</p>
+                <p className="mt-1 text-[0.9375rem]">{t.production.model}</p>
               </div>
               <Button full onClick={next}>
                 Continuar
@@ -225,7 +225,7 @@ export function LessonBlock({ block, sessionId, onComplete }: BlockProps) {
                     {r.given && <p className="text-sm text-rose-600 line-through dark:text-rose-400">{r.given}</p>}
                     <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">{r.expected}</p>
                     <p className="mt-0.5 text-xs text-zinc-500">{ex.explain}</p>
-                    {ex.tag && <p className="mt-1 text-[11px] text-zinc-400">{tagLabel(ex.tag)}</p>}
+                    {ex.tag && <p className="mt-1 text-[0.6875rem] text-zinc-400">{tagLabel(ex.tag)}</p>}
                   </div>
                 ))}
             </>
