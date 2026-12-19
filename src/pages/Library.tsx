@@ -8,6 +8,8 @@ import { LISTENING } from '../content/listening'
 import { READING } from '../content/reading'
 import type { Cefr } from '../content/types'
 import { VOCAB } from '../content/vocab'
+import { SOUNDS } from '../content/pronunciation'
+import { SoundBadge } from './Pronunciation'
 import { db, type BlockType } from '../db/db'
 import { addVocabCard } from '../db/repo'
 import { createFreeSession } from '../db/sessions'
@@ -18,6 +20,7 @@ const TABS = [
   { id: 'reading', label: 'Lecturas' },
   { id: 'grammar', label: 'Gramática' },
   { id: 'vocab', label: 'Palabras' },
+  { id: 'sounds', label: 'Sonidos' },
 ] as const
 type Tab = (typeof TABS)[number]['id']
 
@@ -265,19 +268,48 @@ function VocabList() {
   )
 }
 
+function SoundList() {
+  const nav = useNavigate()
+  const progress = useLiveQuery(() => db.contentProgress.where('kind').equals('pronunciation').toArray(), [])
+  const map = new Map((progress ?? []).map((p) => [p.id, p]))
+  return (
+    <>
+      <p className="mb-3 text-sm text-zinc-500">
+        Los sonidos del inglés que más cuestan a un hispanohablante. Cada práctica: entrenas el oído, lo dices con el micrófono y repites frases.
+      </p>
+      <Card className="divide-y divide-zinc-100 py-0 dark:divide-zinc-800">
+        {SOUNDS.map((s) => (
+          <Row
+            key={s.id}
+            title={s.title}
+            sub={s.titleEs}
+            onClick={() => nav(`/pronunciation/${s.id}`)}
+            badges={
+              <>
+                <Badge>{s.level}</Badge>
+                <SoundBadge score={map.get(s.id)?.bestScore} />
+              </>
+            }
+          />
+        ))}
+      </Card>
+    </>
+  )
+}
+
 export default function Library() {
   const [params, setParams] = useSearchParams()
   const tab = (TABS.find((t) => t.id === params.get('tab'))?.id ?? 'listening') as Tab
   return (
     <div className="py-3">
       <PageHeader title="Biblioteca" subtitle="Elige lo que quieras practicar" />
-      <div className="mb-4 grid grid-cols-4 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-900">
+      <div className="mb-4 grid grid-cols-5 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-900">
         {TABS.map((t) => (
           <button
             key={t.id}
             onClick={() => setParams({ tab: t.id }, { replace: true })}
             className={cx(
-              'rounded-lg py-1.5 text-sm font-medium',
+              'rounded-lg py-1.5 text-[13px] font-medium',
               tab === t.id ? 'bg-white shadow-sm dark:bg-zinc-800' : 'text-zinc-500',
             )}
           >
@@ -289,6 +321,7 @@ export default function Library() {
       {tab === 'reading' && <ContentList kind="reading" />}
       {tab === 'grammar' && <GrammarList />}
       {tab === 'vocab' && <VocabList />}
+      {tab === 'sounds' && <SoundList />}
     </div>
   )
 }

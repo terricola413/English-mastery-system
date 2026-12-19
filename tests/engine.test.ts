@@ -187,3 +187,34 @@ describe('phase exams', () => {
     expect(scoreExam({ listening: 0.67, reading: 0.75, language: 0.6, speaking: 0.67 }, w, true).passed).toBe(false)
   })
 })
+
+import { buildTrials, judgeWord } from '../src/engine/pronunciation'
+import { SOUNDS } from '../src/content/pronunciation'
+
+describe('pronunciation drills', () => {
+  it('accepts the target word and rejects its minimal pair', () => {
+    expect(judgeWord(['I said sheep'], 'sheep', 'ship').ok).toBe(true)
+    expect(judgeWord(['ship'], 'sheep', 'ship').ok).toBe(false)
+    expect(judgeWord(['chip', 'sheep'], 'sheep', 'ship').ok).toBe(true)
+    expect(judgeWord(['Worked!'], 'worked').ok).toBe(true)
+  })
+  it('builds one valid trial per pair or classification item', () => {
+    for (const s of SOUNDS) {
+      const t = buildTrials(s, 0.42)
+      expect(t.length, s.id).toBe(s.classify ? s.classify.items.length : s.pairs!.length)
+      for (const x of t) {
+        expect(x.answer).toBeLessThan(x.options.length)
+        if (!s.classify) expect(x.options[x.answer]).toBe(x.play)
+      }
+    }
+  })
+  it('every sound set has a drill, words to say and sentences', () => {
+    expect(SOUNDS.length).toBeGreaterThanOrEqual(8)
+    for (const s of SOUNDS) {
+      expect(!!(s.pairs?.length || s.classify?.items.length), s.id).toBe(true)
+      expect(s.say.length).toBeGreaterThanOrEqual(4)
+      expect(s.sentences.length).toBeGreaterThanOrEqual(2)
+      for (const w of s.say) if (w.not) expect(w.not).not.toBe(w.word)
+    }
+  })
+})

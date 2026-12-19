@@ -16,14 +16,14 @@ function MicIcon() {
 }
 
 /** Where the spoken answer comes from: the browser's recognition or the phone keyboard's dictation. */
-type InputMode = 'mic' | 'dictation'
+export type InputMode = 'mic' | 'dictation'
 
-function defaultMode(): InputMode {
+export function defaultMode(): InputMode {
   return sttSupported() ? 'mic' : 'dictation'
 }
 
 /** Tap to start, tap to finish. Shows what is being recognized live. */
-function Recorder({ onResult, label }: { onResult: (alts: string[]) => void; label: string }) {
+export function Recorder({ onResult, label }: { onResult: (alts: string[]) => void; label: string }) {
   const [state, setState] = useState<'idle' | 'starting' | 'listening'>('idle')
   const [partial, setPartial] = useState('')
   const [err, setErr] = useState<string | null>(null)
@@ -70,7 +70,7 @@ function Recorder({ onResult, label }: { onResult: (alts: string[]) => void; lab
 }
 
 /** Keyboard dictation: tap the 🎤 key on the phone keyboard and speak. Works in installed iPhone apps. */
-function DictationInput({ onSubmit, placeholder, hint = true }: { onSubmit: (t: string) => void; placeholder: string; hint?: boolean }) {
+export function DictationInput({ onSubmit, placeholder, hint = true }: { onSubmit: (t: string) => void; placeholder: string; hint?: boolean }) {
   const [text, setText] = useState('')
   return (
     <form
@@ -103,7 +103,7 @@ function DictationInput({ onSubmit, placeholder, hint = true }: { onSubmit: (t: 
   )
 }
 
-function ModeSwitch({ mode, setMode }: { mode: InputMode; setMode: (m: InputMode) => void }) {
+export function ModeSwitch({ mode, setMode }: { mode: InputMode; setMode: (m: InputMode) => void }) {
   if (!sttSupported()) return null
   return (
     <button className="text-left text-sm text-zinc-500 underline" onClick={() => setMode(mode === 'mic' ? 'dictation' : 'mic')}>

@@ -329,7 +329,7 @@ export default function Progress() {
               <div className="flex justify-between">
                 <span className="font-medium">
                   {new Date(s.startedAt).toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' })}
-                  {s.free && <span className="font-normal text-zinc-500"> · {s.kind === 'review' ? 'Repasos' : s.kind === 'exam' ? 'Examen de fase' : 'Biblioteca'}</span>}
+                  {s.free && <span className="font-normal text-zinc-500"> · {s.kind === 'review' ? 'Repasos' : s.kind === 'exam' ? 'Examen de fase' : s.kind === 'pronunciation' ? 'Pronunciación' : 'Biblioteca'}</span>}
                 </span>
                 <span className="text-zinc-500">{formatMinutes(s.activeSeconds)}</span>
               </div>

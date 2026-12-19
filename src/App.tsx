@@ -9,6 +9,7 @@ import DiagnosticResult from './pages/DiagnosticResult'
 import Exam from './pages/Exam'
 import Library from './pages/Library'
 import Progress from './pages/Progress'
+import Pronunciation from './pages/Pronunciation'
 import Report from './pages/Report'
 import ReviewPage from './pages/ReviewPage'
 import SessionRunner from './pages/SessionRunner'
@@ -77,7 +78,7 @@ function Shell() {
 
   if (profile === undefined) return <div className="p-8 text-center text-sm text-zinc-500">Cargando…</div>
 
-  const inFlow = loc.pathname.startsWith('/welcome') || loc.pathname.startsWith('/diagnostic') || loc.pathname.startsWith('/session') || loc.pathname.startsWith('/exam')
+  const inFlow = loc.pathname.startsWith('/welcome') || loc.pathname.startsWith('/diagnostic') || loc.pathname.startsWith('/session') || loc.pathname.startsWith('/exam') || loc.pathname.startsWith('/pronunciation')
   if (!profile?.onboardingDone && !loc.pathname.startsWith('/welcome')) return <Navigate to="/welcome" replace />
   if (profile?.onboardingDone && !profile.diagnosticDone && !loc.pathname.startsWith('/diagnostic')) return <Navigate to="/diagnostic" replace />
 
@@ -99,6 +100,7 @@ function Shell() {
           <Route path="/library" element={<Library />} />
           <Route path="/exam" element={<Exam />} />
           <Route path="/report" element={<Report />} />
+          <Route path="/pronunciation/:id" element={<Pronunciation />} />
           <Route path="/progress" element={<Progress />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/" replace />} />
