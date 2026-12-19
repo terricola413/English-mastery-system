@@ -314,3 +314,30 @@ describe('writing stats', () => {
     expect(t.lastAvgConnectors).toBe(1.5)
   })
 })
+
+import { candidates, lookupWord } from '../src/engine/lookup'
+import { READING } from '../src/content/reading'
+
+describe('tap-to-translate lookup', () => {
+  it('finds base forms', () => {
+    expect(candidates('stopped')).toContain('stop')
+    expect(candidates('cities')).toContain('city')
+    expect(lookupWord('went').lemma).toBe('go')
+    expect(lookupWord('Making,').lemma).toBe('make')
+  })
+  it('detects phrases in the sentence', () => {
+    expect(lookupWord('looking', 'I am looking forward to the trip.').phrase?.en).toBe('look forward to')
+  })
+  it('covers almost every word of every reading', () => {
+    let n = 0
+    let miss = 0
+    for (const r of READING)
+      for (const p of r.paragraphs)
+        for (const w of p.match(/[A-Za-zÀ-ÿ]+(?:['’][A-Za-z]+)?/g) ?? []) {
+          n++
+          const l = lookupWord(w, p, r.glossary)
+          if (!l.es && !l.phrase && !/^[A-ZÀ-Ý]/.test(w)) miss++
+        }
+    expect(miss / n).toBeLessThan(0.01)
+  })
+})

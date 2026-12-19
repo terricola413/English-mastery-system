@@ -4,6 +4,7 @@ import { ExerciseRunner } from '../../components/activities/ExerciseRunner'
 import { ReviewQueue } from '../../components/activities/ReviewQueue'
 import { SpeakButton } from '../../components/activities/SpeakButton'
 import { SayIt, Shadow } from '../../components/activities/SpeechPractice'
+import { TapText } from '../../components/activities/TapText'
 import { Badge, Button, Card } from '../../components/ui'
 import { GRAMMAR_BY_ID } from '../../content/grammar'
 import { LISTENING_BY_ID } from '../../content/listening'
@@ -124,10 +125,9 @@ export function ReadingBlock({ block, sessionId, onComplete }: BlockProps) {
       </div>
       {step === 'read' && (
         <>
-          <Card className="space-y-3 text-[16px] leading-relaxed">
-            {item.paragraphs.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
+          <Card className="space-y-3">
+            <p className="text-xs text-zinc-500">👆 Toca cualquier palabra para ver qué significa.</p>
+            <TapText paragraphs={item.paragraphs} glossary={item.glossary} sourceId={item.id} />
             <SpeakButton text={item.paragraphs.join(' ')} label="Escuchar el texto" />
           </Card>
           <Card className="space-y-2">
