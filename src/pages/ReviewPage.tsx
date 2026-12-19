@@ -1,13 +1,16 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { ReviewQueue } from '../components/activities/ReviewQueue'
-import { Button, Card, PageHeader, Stat } from '../components/ui'
+import { Button, Card, IdleBanner, PageHeader, Stat, cx } from '../components/ui'
 import { db } from '../db/db'
 import { cardStatus } from '../engine/srs'
+import { formatMinutes } from '../engine/stats'
+import { useStudyTimer } from '../hooks/useStudyTimer'
 
 export default function ReviewPage() {
   const [running, setRunning] = useState(false)
   const [round, setRound] = useState(0)
+  const timer = useStudyTimer('review', running)
   const counts = useLiveQuery(async () => {
     const now = Date.now()
     const cards = await db.cards.toArray()
@@ -41,6 +44,18 @@ export default function ReviewPage() {
         </>
       ) : (
         <Card>
+          <div className="mb-3 flex items-center justify-between text-xs">
+            <span className="text-zinc-500">Este tiempo cuenta para tu meta diaria</span>
+            <span className={cx('tabular-nums', timer.idle ? 'text-amber-600 dark:text-amber-400' : 'text-zinc-500')}>
+              {timer.idle ? '⏸ ' : ''}
+              {formatMinutes(timer.seconds)}
+            </span>
+          </div>
+          {timer.idle && (
+            <div className="mb-3">
+              <IdleBanner minutes={timer.threshold / 60} />
+            </div>
+          )}
           <ReviewQueue
             onFinish={() => {
               setRunning(false)

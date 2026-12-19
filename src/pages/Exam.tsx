@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ExerciseRunner } from '../components/activities/ExerciseRunner'
 import { SayIt } from '../components/activities/SpeechPractice'
-import { Badge, Button, Card, Notice, ProgressBar, SectionTitle } from '../components/ui'
+import { Badge, Button, Card, IdleBanner, Notice, ProgressBar, SectionTitle } from '../components/ui'
 import { EXAM_BY_PHASE, EXAM_MAX_PLAYS, EXAM_PASS, type ExamListening, type PhaseExam } from '../content/exams'
 import { PHASES } from '../content/phases'
 import { SKILL_LABEL, type Exercise } from '../content/types'
@@ -12,6 +12,7 @@ import { getProfile, getSkills, recordAttempt, updateProfile } from '../db/repo'
 import { EXAM_SECTIONS, SECTION_LABEL, examEligibility, scoreExam, type ExamAttemptRow, type ExamSection } from '../engine/exam'
 import { difficultyOf } from '../engine/rating'
 import { useProfile } from '../hooks/useData'
+import { useStudyTimer } from '../hooks/useStudyTimer'
 import { speakDialogue, stopSpeaking, ttsSupported } from '../speech/tts'
 
 type Step =
@@ -125,6 +126,7 @@ export default function Exam() {
   const scores = useRef<Record<ExamSection, number[]>>({ listening: [], reading: [], language: [], speaking: [] })
   const words = useRef(0)
   const examRef = useRef<PhaseExam | null>(null)
+  const timer = useStudyTimer('exam', step.k !== 'intro' && step.k !== 'result')
 
   useEffect(() => () => stopSpeaking(), [])
 
@@ -283,6 +285,11 @@ export default function Exam() {
         <span className="text-xs text-zinc-500">Sección {idx + 1} de 5</span>
       </div>
       <ProgressBar value={idx / 5} className="mt-2" />
+      {timer.idle && (
+        <div className="mt-2">
+          <IdleBanner minutes={timer.threshold / 60} />
+        </div>
+      )}
     </div>
   )
   const skillForLanguage = (ex: Exercise) => (ex.id.includes('-v') ? 'vocabulary' : ex.kind === 'translate' || ex.kind === 'transform' ? 'writing' : 'grammar')

@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useCallback, useEffect, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Badge, Button, Card, SectionTitle, cx } from '../components/ui'
+import { Badge, Button, Card, IdleBanner, SectionTitle, cx } from '../components/ui'
 import { tagLabel } from '../content/errorTags'
 import { db, type BlockType } from '../db/db'
 import { addActiveSeconds, completeBlock, endSession } from '../db/sessions'
@@ -169,9 +169,8 @@ export default function SessionRunner() {
         </div>
         <p className="mt-0.5 text-xs text-zinc-400">{block.reason}</p>
         {idle && (
-          <div className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">
-            ⏸ Tiempo en pausa: no detectamos actividad en {idleThresholdSeconds(profile?.phase ?? 1) / 60} min. Toca la pantalla para seguir; ese rato no
-            cuenta como estudio.
+          <div className="mt-2">
+            <IdleBanner minutes={idleThresholdSeconds(profile?.phase ?? 1) / 60} />
           </div>
         )}
       </div>

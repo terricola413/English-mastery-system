@@ -105,6 +105,8 @@ export interface SessionRow {
   activeSeconds: number
   /** Started from the library (free practice), not the daily plan. */
   free?: boolean
+  /** For free practice outside the session runner. */
+  kind?: 'review' | 'exam'
 }
 
 export interface TopicProgress {

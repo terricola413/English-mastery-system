@@ -100,3 +100,11 @@ export function PageHeader({ title, subtitle, right }: { title: string; subtitle
     </div>
   )
 }
+
+export function IdleBanner({ minutes }: { minutes: number }) {
+  return (
+    <div className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">
+      ⏸ Tiempo en pausa: no detectamos actividad en {minutes} min. Toca la pantalla para seguir; ese rato no cuenta como estudio.
+    </div>
+  )
+}
