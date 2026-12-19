@@ -1,4 +1,5 @@
 import { READING_3 } from './reading3'
+import { READING_4 } from './reading4'
 import { READING_2 } from './reading2'
 import type { ReadingItem } from './types'
 
@@ -98,6 +99,6 @@ const READING_1: ReadingItem[] = [
   },
 ]
 
-export const READING: ReadingItem[] = [...READING_1, ...READING_2, ...READING_3]
+export const READING: ReadingItem[] = [...READING_1, ...READING_2, ...READING_3, ...READING_4]
 
 export const READING_BY_ID = new Map(READING.map((r) => [r.id, r]))
