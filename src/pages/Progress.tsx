@@ -286,6 +286,10 @@ export default function Progress() {
 
       <SectionTitle>Errores frecuentes (30 días)</SectionTitle>
       <Card className="space-y-1.5">
+        <Link to="/errors" className="mb-1 flex items-center justify-between text-sm font-medium text-accent-600 dark:text-accent-400">
+          <span>📒 Mi cuaderno de errores</span>
+          <span>Practicar →</span>
+        </Link>
         {errByTag.size === 0 ? (
           <p className="text-sm text-zinc-500">Sin errores registrados todavía.</p>
         ) : (
@@ -315,7 +319,7 @@ export default function Progress() {
             </p>
           </div>
         ))}
-        <p className="text-xs text-zinc-500">Las evaluaciones semanales, mensuales y de fase llegan en la Etapa E.</p>
+        <p className="text-xs text-zinc-500">El informe semanal y el examen de fase tienen su propio enlace en esta página.</p>
       </Card>
 
       <SectionTitle>Historial de sesiones</SectionTitle>
@@ -329,7 +333,7 @@ export default function Progress() {
               <div className="flex justify-between">
                 <span className="font-medium">
                   {new Date(s.startedAt).toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' })}
-                  {s.free && <span className="font-normal text-zinc-500"> · {s.kind === 'review' ? 'Repasos' : s.kind === 'exam' ? 'Examen de fase' : s.kind === 'pronunciation' ? 'Pronunciación' : s.kind === 'dictation' ? 'Dictado' : 'Biblioteca'}</span>}
+                  {s.free && <span className="font-normal text-zinc-500"> · {s.kind === 'review' ? 'Repasos' : s.kind === 'exam' ? 'Examen de fase' : s.kind === 'pronunciation' ? 'Pronunciación' : s.kind === 'dictation' ? 'Dictado' : s.kind === 'errors' ? 'Mis errores' : 'Biblioteca'}</span>}
                 </span>
                 <span className="text-zinc-500">{formatMinutes(s.activeSeconds)}</span>
               </div>

@@ -214,6 +214,9 @@ export default function Report() {
                     ✓ Mejoraste: {e.label} (de ×{e.prev} a ×{e.now})
                   </p>
                 ))}
+                <Link to="/errors" className="block pt-1 font-medium text-accent-600 dark:text-accent-400">
+                  Practicar mis errores →
+                </Link>
               </Card>
             </>
           )}

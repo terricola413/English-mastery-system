@@ -245,3 +245,29 @@ describe('dictation', () => {
     }
   })
 })
+
+import { groupMistakes, practiceFor, trendOf } from '../src/engine/mistakes'
+import { EXERCISE_BY_ID } from '../src/content'
+
+describe('mistake notebook', () => {
+  const now = Date.UTC(2026, 11, 19)
+  const D = 86_400_000
+  const row = (tag: string, daysAgo: number, itemId = 'x' + daysAgo) => ({ at: now - daysAgo * D, tag, skill: 'grammar' as const, itemId, given: 'a', expected: 'b' })
+  it('groups by tag, sorts by recent errors and keeps unique examples', () => {
+    const g = groupMistakes([row('did_plus_past', 1, 'i1'), row('did_plus_past', 2, 'i1'), row('did_plus_past', 20), row('for_since', 3), row('for_since', 4), row('for_since', 5)], now)
+    expect(g.map((x) => x.tag)).toEqual(['for_since', 'did_plus_past'])
+    const d = g[1]
+    expect([d.total, d.recent, d.before, d.examples.length]).toEqual([3, 2, 1, 2])
+    expect(trendOf(d)).toBe('worse')
+    expect(trendOf(g[0])).toBe('new')
+  })
+  it('builds practice with failed items first and only the requested tag', () => {
+    const bank = [...EXERCISE_BY_ID.values()].map((v) => v.ex)
+    const tagged = bank.filter((e) => e.tag === 'question_order')
+    const failed = new Set([tagged[3].id])
+    const set = practiceFor('question_order', bank, failed, 0.3)
+    expect(set.length).toBe(6)
+    expect(set[0].id).toBe(tagged[3].id)
+    expect(set.every((e) => e.tag === 'question_order')).toBe(true)
+  })
+})
