@@ -375,3 +375,23 @@ describe('tap-to-translate in listening transcripts', () => {
     expect(miss / n).toBeLessThan(0.01)
   })
 })
+
+import { expressExercises, phraseOfDay, phraseCardKey } from '../src/engine/express'
+
+describe('express session', () => {
+  it('phrase of the day is stable and skips phrases already in the deck', () => {
+    const a = phraseOfDay('2026-12-19', new Set())
+    expect(phraseOfDay('2026-12-19', new Set())).toEqual(a)
+    const b = phraseOfDay('2026-12-19', new Set([phraseCardKey(a.packId, a.phrase)]))
+    expect(b.phrase.en).not.toBe(a.phrase.en)
+  })
+  it('uses the most frequent recent error type when it has exercises', () => {
+    const bank = [...EXERCISE_BY_ID.values()].map((v) => v.ex)
+    const now = Date.now()
+    const errs = [1, 2, 3].map((k) => ({ at: now - k * 1000, tag: 'question_order', skill: 'grammar' as const, itemId: 'z' + k, given: '', expected: '' }))
+    const r = expressExercises(errs, bank, [], 0.4)
+    expect(r.tag).toBe('question_order')
+    expect(r.exercises).toHaveLength(2)
+    expect(expressExercises([], bank, [], 0.4).exercises).toHaveLength(2)
+  })
+})

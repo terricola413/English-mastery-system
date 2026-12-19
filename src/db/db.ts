@@ -106,7 +106,7 @@ export interface SessionRow {
   /** Started from the library (free practice), not the daily plan. */
   free?: boolean
   /** For free practice outside the session runner. */
-  kind?: 'review' | 'exam' | 'pronunciation' | 'dictation' | 'errors' | 'phrases'
+  kind?: 'review' | 'exam' | 'pronunciation' | 'dictation' | 'errors' | 'phrases' | 'express'
 }
 
 export interface TopicProgress {

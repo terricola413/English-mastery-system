@@ -13,6 +13,7 @@ import Pronunciation from './pages/Pronunciation'
 import Dictation from './pages/Dictation'
 import Writings from './pages/Writings'
 import Phrases from './pages/Phrases'
+import Express from './pages/Express'
 import Mistakes, { MistakePractice } from './pages/Mistakes'
 import Report from './pages/Report'
 import ReviewPage from './pages/ReviewPage'
@@ -82,7 +83,7 @@ function Shell() {
 
   if (profile === undefined) return <div className="p-8 text-center text-sm text-zinc-500">Cargando…</div>
 
-  const inFlow = loc.pathname.startsWith('/welcome') || loc.pathname.startsWith('/diagnostic') || loc.pathname.startsWith('/session') || loc.pathname.startsWith('/exam') || loc.pathname.startsWith('/pronunciation') || loc.pathname.startsWith('/dictation') || loc.pathname.startsWith('/errors/') || loc.pathname.startsWith('/phrases/')
+  const inFlow = loc.pathname.startsWith('/welcome') || loc.pathname.startsWith('/diagnostic') || loc.pathname.startsWith('/session') || loc.pathname.startsWith('/exam') || loc.pathname.startsWith('/pronunciation') || loc.pathname.startsWith('/dictation') || loc.pathname.startsWith('/errors/') || loc.pathname.startsWith('/phrases/') || loc.pathname.startsWith('/express')
   if (!profile?.onboardingDone && !loc.pathname.startsWith('/welcome')) return <Navigate to="/welcome" replace />
   if (profile?.onboardingDone && !profile.diagnosticDone && !loc.pathname.startsWith('/diagnostic')) return <Navigate to="/diagnostic" replace />
 
@@ -109,6 +110,7 @@ function Shell() {
           <Route path="/errors" element={<Mistakes />} />
           <Route path="/writings" element={<Writings />} />
           <Route path="/phrases/:id" element={<Phrases />} />
+          <Route path="/express" element={<Express />} />
           <Route path="/errors/:tag" element={<MistakePractice />} />
           <Route path="/progress" element={<Progress />} />
           <Route path="/settings" element={<Settings />} />

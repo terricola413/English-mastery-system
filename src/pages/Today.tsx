@@ -168,6 +168,16 @@ export default function Today() {
           </Button>
         </Card>
       )}
+      <Link
+        to="/express"
+        className="mt-2 flex items-center justify-between rounded-2xl bg-white px-4 py-3 text-sm ring-1 ring-zinc-200/70 dark:bg-zinc-900 dark:ring-zinc-800"
+      >
+        <span>
+          <span className="font-medium">⚡ ¿Poco tiempo hoy? Sesión exprés</span>
+          <span className="block text-xs text-zinc-500">5 minutos: repasos, frase del día y un ejercicio. Cuenta para tu racha.</span>
+        </span>
+        <span className="text-zinc-500">→</span>
+      </Link>
 
       <SectionTitle>Esta semana</SectionTitle>
       <Card>
