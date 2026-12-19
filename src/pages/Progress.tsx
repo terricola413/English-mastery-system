@@ -90,6 +90,10 @@ export default function Progress() {
         <span>📊 Informe semanal</span>
         <span>Ver →</span>
       </Link>
+      <Link to="/writings" className="mb-3 flex items-center justify-between rounded-2xl bg-white px-4 py-3 text-sm font-medium ring-1 ring-zinc-200/70 dark:bg-zinc-900 dark:ring-zinc-800">
+        <span>✍️ Mis textos</span>
+        <span className="text-zinc-500">Ver →</span>
+      </Link>
 
       <div className="grid grid-cols-2 gap-2">
         <Stat label="Tiempo total" value={formatMinutes(totalSec)} sub={`${sessions.length} sesiones`} />

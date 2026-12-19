@@ -295,3 +295,22 @@ describe('streak and weekly goal', () => {
     expect(weekGoal(days([-3, -2, -1, 0, 1], 1800), 5, 30, thu + 2 * 86_400_000).status).toBe('done')
   })
 })
+
+import { textStats, writingTrend } from '../src/engine/writingStats'
+
+describe('writing stats', () => {
+  it('counts words, sentences and connectors', () => {
+    const s = textStats("I didn't go to work because I was sick. However, I studied English and then I slept!")
+    expect(s.words).toBe(17)
+    expect(s.sentences).toBe(2)
+    expect(s.connectors.sort()).toEqual(['and then', 'because', 'however'])
+    expect(s.unique).toBeLessThan(s.words)
+  })
+  it('compares first and latest texts', () => {
+    expect(writingTrend(['a b', 'c'])).toBeNull()
+    const t = writingTrend(['I go.', 'I eat.', 'I like it because it is good.', 'I went there but it was closed, so I left.'])!
+    expect(t.group).toBe(2)
+    expect(t.lastAvgWords).toBeGreaterThan(t.firstAvgWords)
+    expect(t.lastAvgConnectors).toBe(1.5)
+  })
+})

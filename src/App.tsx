@@ -11,6 +11,7 @@ import Library from './pages/Library'
 import Progress from './pages/Progress'
 import Pronunciation from './pages/Pronunciation'
 import Dictation from './pages/Dictation'
+import Writings from './pages/Writings'
 import Mistakes, { MistakePractice } from './pages/Mistakes'
 import Report from './pages/Report'
 import ReviewPage from './pages/ReviewPage'
@@ -105,6 +106,7 @@ function Shell() {
           <Route path="/pronunciation/:id" element={<Pronunciation />} />
           <Route path="/dictation/:id" element={<Dictation />} />
           <Route path="/errors" element={<Mistakes />} />
+          <Route path="/writings" element={<Writings />} />
           <Route path="/errors/:tag" element={<MistakePractice />} />
           <Route path="/progress" element={<Progress />} />
           <Route path="/settings" element={<Settings />} />
