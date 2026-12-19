@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { db } from '../db/db'
 import { getSkills } from '../db/repo'
 import { isListening } from '../speech/stt'
+import { isRecordingOrPlaying } from '../speech/recorder'
 
 export function useProfile() {
   return useLiveQuery(() => db.profile.get('me'), [])
@@ -59,7 +60,7 @@ export function useActiveSeconds(running: boolean, onTick: (s: number) => void, 
     for (const e of ACTIVITY_EVENTS) window.addEventListener(e, onActivity, { capture: true, passive: true })
     const id = setInterval(() => {
       if (document.visibilityState !== 'visible') return
-      const media = (typeof speechSynthesis !== 'undefined' && speechSynthesis.speaking) || isListening()
+      const media = (typeof speechSynthesis !== 'undefined' && speechSynthesis.speaking) || isListening() || isRecordingOrPlaying()
       if (media) onActivity()
       if (idleRef.current) return
       if (Date.now() - last.current >= idleSeconds * 1000) {

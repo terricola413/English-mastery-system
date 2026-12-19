@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { SpeakButton } from '../components/activities/SpeakButton'
 import { SayIt } from '../components/activities/SpeechPractice'
+import { VoiceCompare } from '../components/activities/VoiceCompare'
 import { Badge, Button, Card, IdleBanner, Notice, ProgressBar, cx } from '../components/ui'
 import { PHRASE_PACK_BY_ID, type Phrase } from '../content/phrasebook'
 import { db } from '../db/db'
@@ -84,9 +85,10 @@ export default function Phrases() {
                   <p className="text-[16px] font-medium">{p.en}</p>
                   <p className="text-sm text-zinc-500">{p.es}</p>
                   {p.note && <p className="text-xs text-accent-700 dark:text-accent-400">💡 {p.note}</p>}
-                  <div className="flex items-center gap-2 pt-0.5">
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
                     <SpeakButton text={p.en} rate={0.85} label="Lento" />
                     <SpeakButton text={p.en} label="Normal" />
+                    <VoiceCompare text={p.en} compact />
                     <button
                       className="ml-auto h-9 rounded-full px-3 text-sm text-accent-700 ring-1 ring-accent-200 disabled:text-zinc-400 disabled:ring-zinc-200 dark:text-accent-400 dark:ring-accent-500/40 dark:disabled:ring-zinc-700"
                       disabled={added.has(k)}

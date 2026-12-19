@@ -5,6 +5,7 @@ import { isIos, listenOnce, sttErrorMessage, sttSupported } from '../../speech/s
 import { speak, ttsSupported } from '../../speech/tts'
 import { Button, Notice, cx } from '../ui'
 import { SpeakButton } from './SpeakButton'
+import { VoiceCompare } from './VoiceCompare'
 
 function MicIcon() {
   return (
@@ -166,6 +167,7 @@ export function Shadow({
       <p className="text-sm text-zinc-500">
         Escucha y repite en voz alta imitando ritmo, entonación y las palabras que se unen. Repite varias veces si lo necesitas.
       </p>
+      <VoiceCompare text={text} accent={accent} compact />
 
       {selfRate ? (
         <div className="space-y-2">

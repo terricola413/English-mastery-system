@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { SpeakButton } from '../components/activities/SpeakButton'
 import { DictationInput, ModeSwitch, Recorder, Shadow, defaultMode, type InputMode } from '../components/activities/SpeechPractice'
+import { VoiceCompare } from '../components/activities/VoiceCompare'
 import { Badge, Button, Card, IdleBanner, Notice, ProgressBar, cx } from '../components/ui'
 import { SOUND_BY_ID, type SoundSet } from '../content/pronunciation'
 import { recordAttempt, recordContent } from '../db/repo'
@@ -151,6 +152,7 @@ function SayDrill({ set, onDone }: { set: SoundSet; onDone: (correct: number, to
         </div>
         {item.not && <p className="mt-2 text-xs text-zinc-500">Cuidado: que no suene como “{item.not}”.</p>}
       </div>
+      <VoiceCompare key={`vc-${i}`} text={item.word} compact />
       {mode === 'mic' ? (
         <Recorder key={tries} label={res ? 'Intentar otra vez' : 'Decirlo'} onResult={judge} />
       ) : (
