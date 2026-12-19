@@ -358,3 +358,20 @@ describe('phrase packs', () => {
     }
   })
 })
+
+import { LISTENING as LISTENING_ALL } from '../src/content/listening'
+
+describe('tap-to-translate in listening transcripts', () => {
+  it('covers almost every word of every transcript', () => {
+    let n = 0
+    let miss = 0
+    for (const it of LISTENING_ALL)
+      for (const l of it.lines)
+        for (const w of l.text.match(/[A-Za-zÀ-ÿ]+(?:['’][A-Za-z]+)?/g) ?? []) {
+          n++
+          const r = lookupWord(w, l.text, it.glossary)
+          if (!r.es && !r.phrase && !/^[A-ZÀ-Ý]/.test(w)) miss++
+        }
+    expect(miss / n).toBeLessThan(0.01)
+  })
+})

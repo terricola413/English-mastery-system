@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ExerciseRunner } from '../../components/activities/ExerciseRunner'
 import { Shadow } from '../../components/activities/SpeechPractice'
+import { TapWords, WordSheet, type TapSelection } from '../../components/activities/TapText'
 import { Badge, Button, Card, Notice, cx } from '../../components/ui'
 import { LISTENING_BY_ID } from '../../content/listening'
 import { addPhraseCard, getSkills, recordAttempt, recordContent } from '../../db/repo'
@@ -66,6 +67,7 @@ export function ListeningBlock({ block, sessionId, onComplete }: BlockProps) {
   const [played, setPlayed] = useState(0)
   const [notUnderstood, setNotUnderstood] = useState<number[]>([])
   const [showEs, setShowEs] = useState<Set<number>>(new Set())
+  const [wordSel, setWordSel] = useState<TapSelection | null>(null)
   const [added, setAdded] = useState<Set<string>>(new Set())
   const [shadowIdx, setShadowIdx] = useState(0)
   const [gapIdx, setGapIdx] = useState(0)
@@ -188,24 +190,43 @@ export function ListeningBlock({ block, sessionId, onComplete }: BlockProps) {
 
       {step === 3 && (
         <Card className="space-y-2">
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">Toca una frase para ver la traducción. En rojo, las que marcaste.</p>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            👆 Toca una palabra para ver qué significa, o “ES” para traducir la frase completa. En rojo, las frases que marcaste.
+          </p>
           {item.lines.map((l, i) => (
             <div
               key={i}
               className={cx('rounded-lg p-2.5', notUnderstood.includes(i) ? 'bg-rose-50 dark:bg-rose-500/10' : 'bg-zinc-50 dark:bg-zinc-800/50')}
             >
               <div className="flex items-start gap-2">
-                <button className="flex-1 text-left" onClick={() => setShowEs(new Set(showEs).add(i))}>
+                <div className="flex-1">
                   <span className="text-xs font-semibold text-zinc-500">{l.speaker}</span>
-                  <p className="text-[15px]">{l.text}</p>
+                  <p className="text-[15px] leading-relaxed">
+                    <TapWords text={l.text} idPrefix={`l${i}`} glossary={item.glossary} selected={wordSel?.key} onPick={setWordSel} />
+                  </p>
                   {showEs.has(i) && <p className="mt-0.5 text-sm text-zinc-500">{l.es}</p>}
-                </button>
-                <button className="mt-3 text-sm text-accent-600" onClick={() => speak(l.text, { accent: item.speakers[l.speaker], rate: r })}>
-                  ▶
-                </button>
+                </div>
+                <div className="flex shrink-0 flex-col gap-1.5">
+                  <button
+                    aria-label="Traducir la frase"
+                    className={cx('h-8 rounded-full px-2.5 text-xs font-semibold ring-1', showEs.has(i) ? 'text-zinc-400 ring-zinc-200 dark:ring-zinc-700' : 'text-accent-600 ring-accent-200 dark:ring-accent-500/40')}
+                    onClick={() => {
+                      const n = new Set(showEs)
+                      if (n.has(i)) n.delete(i)
+                      else n.add(i)
+                      setShowEs(n)
+                    }}
+                  >
+                    ES
+                  </button>
+                  <button aria-label="Escuchar la frase" className="h-8 rounded-full px-2.5 text-sm text-accent-600 ring-1 ring-accent-200 dark:ring-accent-500/40" onClick={() => speak(l.text, { accent: item.speakers[l.speaker], rate: r })}>
+                    ▶
+                  </button>
+                </div>
               </div>
             </div>
           ))}
+          <WordSheet sel={wordSel} sourceId={item.id} onClose={() => setWordSel(null)} />
           <Button full onClick={next}>
             Aprender el vocabulario
           </Button>
