@@ -1,3 +1,4 @@
+import { VOCAB_5 } from './vocab5'
 import type { VocabItem } from './types'
 import { VOCAB_2 } from './vocab2'
 import { VOCAB_3 } from './vocab3'
@@ -466,6 +467,6 @@ const VOCAB_1: VocabItem[] = [
   },
 ]
 
-export const VOCAB: VocabItem[] = [...VOCAB_1, ...VOCAB_2, ...VOCAB_3, ...VOCAB_4]
+export const VOCAB: VocabItem[] = [...VOCAB_1, ...VOCAB_2, ...VOCAB_3, ...VOCAB_4, ...VOCAB_5]
 
 export const VOCAB_BY_ID = new Map(VOCAB.map((v) => [v.id, v]))

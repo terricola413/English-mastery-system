@@ -1,3 +1,4 @@
+import { LISTENING_3 } from './listening3'
 import { LISTENING_2 } from './listening2'
 import type { ListeningItem } from './types'
 
@@ -214,6 +215,6 @@ const LISTENING_1: ListeningItem[] = [
   },
 ]
 
-export const LISTENING: ListeningItem[] = [...LISTENING_1, ...LISTENING_2]
+export const LISTENING: ListeningItem[] = [...LISTENING_1, ...LISTENING_2, ...LISTENING_3]
 
 export const LISTENING_BY_ID = new Map(LISTENING.map((l) => [l.id, l]))
