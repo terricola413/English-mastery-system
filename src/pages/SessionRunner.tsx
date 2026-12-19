@@ -6,7 +6,7 @@ import { tagLabel } from '../content/errorTags'
 import { db, type BlockType } from '../db/db'
 import { addActiveSeconds, completeBlock, endSession } from '../db/sessions'
 import { formatMinutes } from '../engine/stats'
-import { useActiveSeconds } from '../hooks/useData'
+import { idleThresholdSeconds, useActiveSeconds, useProfile } from '../hooks/useData'
 import { stopSpeaking } from '../speech/tts'
 import { LessonBlock } from './blocks/LessonBlock'
 import { ListeningBlock } from './blocks/ListeningBlock'
@@ -96,17 +96,18 @@ export default function SessionRunner() {
   const flush = useCallback(async () => {
     const s = pending.current
     pending.current = 0
-    if (s > 0) await addActiveSeconds(id, s)
+    if (s !== 0) await addActiveSeconds(id, s)
   }, [id])
 
   const onTick = useCallback(
     (s: number) => {
       pending.current += s
-      if (pending.current >= 10) void flush()
+      if (Math.abs(pending.current) >= 10) void flush()
     },
     [flush],
   )
-  useActiveSeconds(running, onTick)
+  const profile = useProfile()
+  const { idle } = useActiveSeconds(running, onTick, idleThresholdSeconds(profile?.phase ?? 1))
   useEffect(
     () => () => {
       stopSpeaking()
@@ -136,7 +137,10 @@ export default function SessionRunner() {
           >
             ← Salir (se guarda)
           </button>
-          <span className="text-xs tabular-nums text-zinc-500">{formatMinutes(elapsed)}</span>
+          <span className={cx('text-xs tabular-nums', idle ? 'text-amber-600 dark:text-amber-400' : 'text-zinc-500')}>
+            {idle ? '⏸ ' : ''}
+            {formatMinutes(Math.max(0, elapsed))}
+          </span>
         </div>
         <div className="mt-2 flex gap-1">
           {session.blocks.map((b, i) => (
@@ -164,6 +168,12 @@ export default function SessionRunner() {
           </button>
         </div>
         <p className="mt-0.5 text-xs text-zinc-400">{block.reason}</p>
+        {idle && (
+          <div className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">
+            ⏸ Tiempo en pausa: no detectamos actividad en {idleThresholdSeconds(profile?.phase ?? 1) / 60} min. Toca la pantalla para seguir; ese rato no
+            cuenta como estudio.
+          </div>
+        )}
       </div>
       <Comp
         key={`${session.current}`}

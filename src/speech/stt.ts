@@ -33,6 +33,10 @@ export interface ListenHandle {
   stop: () => void
 }
 
+let activeListens = 0
+/** True while the microphone is capturing (counts as active study time). */
+export const isListening = () => activeListens > 0
+
 /**
  * Listen for one utterance. Interim results are collected so that stopping early
  * (or iOS ending the session without a "final" result) still returns what was heard.
@@ -102,6 +106,11 @@ export function listenOnce(opts: { lang?: string; timeoutMs?: number; onPartial?
       reject(err)
     }
   })
+  activeListens++
+  const done = () => {
+    activeListens = Math.max(0, activeListens - 1)
+  }
+  result.then(done, done)
   return { result, stop: () => stop() }
 }
 

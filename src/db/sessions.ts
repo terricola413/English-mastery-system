@@ -77,7 +77,7 @@ export async function completeBlock(id: string, index: number, patch: Partial<Pl
 export async function addActiveSeconds(id: string, seconds: number) {
   const s = await db.sessions.get(id)
   if (!s) return
-  await db.sessions.update(id, { activeSeconds: s.activeSeconds + seconds })
+  await db.sessions.update(id, { activeSeconds: Math.max(0, s.activeSeconds + seconds) })
 }
 
 export async function endSession(id: string) {
