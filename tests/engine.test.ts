@@ -218,3 +218,30 @@ describe('pronunciation drills', () => {
     }
   })
 })
+
+import { checkDictation, dictationLines } from '../src/engine/dictation'
+import { LISTENING } from '../src/content/listening'
+
+describe('dictation', () => {
+  it('accepts a perfect copy, ignoring case, punctuation and contractions', () => {
+    const r = checkDictation("I'm going to the station, OK?", 'i am going to the station ok')
+    expect(r.score).toBe(1)
+    expect(r.words.every((w) => w.status === 'ok')).toBe(true)
+  })
+  it('marks missing words and small spelling slips', () => {
+    const r = checkDictation('We usually have breakfast at seven', 'we have brekfast at 7')
+    expect(r.words.map((w) => w.status)).toEqual(['ok', 'missing', 'ok', 'typo', 'ok', 'ok'])
+    expect(r.score).toBeCloseTo(5 / 6)
+  })
+  it('reports extra words and scores an empty answer as 0', () => {
+    expect(checkDictation('Close the door', 'close the big door').extra).toEqual(['big'])
+    expect(checkDictation('Close the door', '').score).toBe(0)
+  })
+  it('picks dictation lines for every listening item', () => {
+    for (const it of LISTENING) {
+      const lines = dictationLines(it)
+      expect(lines.length).toBeGreaterThanOrEqual(3)
+      expect(new Set(lines).size).toBe(lines.length)
+    }
+  })
+})

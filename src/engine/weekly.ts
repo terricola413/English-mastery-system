@@ -16,7 +16,7 @@ export interface WeeklyInput {
   cards: { kind: string; createdAt: number }[]
   reviews: { at: number; correct: boolean }[]
   topics: { topicId: string; lastAt: number; bestScore: number; mastered: boolean }[]
-  content: { id: string; kind: 'listening' | 'reading' | 'pronunciation'; lastAt: number; lastScore: number }[]
+  content: { id: string; kind: 'listening' | 'reading' | 'pronunciation' | 'dictation'; lastAt: number; lastScore: number }[]
 }
 
 export interface SkillChange {
@@ -47,6 +47,7 @@ export interface WeeklyReport {
   listened: number
   read: number
   sounds: number
+  dictations: number
   topErrors: { tag: string; label: string; count: number; prev: number }[]
   improvedErrors: { tag: string; label: string; prev: number; now: number }[]
   recommendations: string[]
@@ -157,6 +158,7 @@ export function buildWeeklyReport(input: WeeklyInput): WeeklyReport {
     listened: contentThisWeek.filter((c) => c.kind === 'listening').length,
     read: contentThisWeek.filter((c) => c.kind === 'reading').length,
     sounds: contentThisWeek.filter((c) => c.kind === 'pronunciation').length,
+    dictations: contentThisWeek.filter((c) => c.kind === 'dictation').length,
     topErrors,
     improvedErrors,
     recommendations: [],

@@ -176,6 +176,12 @@ export default function Report() {
               <span>Lecturas</span>
               <span className="tabular-nums">{r.read}</span>
             </div>
+            {r.dictations > 0 && (
+              <div className="flex justify-between">
+                <span>Dictados</span>
+                <span className="tabular-nums">{r.dictations}</span>
+              </div>
+            )}
             {r.sounds > 0 && (
               <div className="flex justify-between">
                 <span>Sonidos de pronunciación</span>

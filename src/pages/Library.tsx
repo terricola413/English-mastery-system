@@ -14,9 +14,11 @@ import { db, type BlockType } from '../db/db'
 import { addVocabCard } from '../db/repo'
 import { createFreeSession } from '../db/sessions'
 import { LEVEL_DIFFICULTY } from '../engine/rating'
+import { dictationId } from '../engine/dictation'
 
 const TABS = [
   { id: 'listening', label: 'Audios' },
+  { id: 'dictation', label: 'Dictados' },
   { id: 'reading', label: 'Lecturas' },
   { id: 'grammar', label: 'Gramática' },
   { id: 'vocab', label: 'Palabras' },
@@ -297,19 +299,55 @@ function SoundList() {
   )
 }
 
+function DictationList() {
+  const nav = useNavigate()
+  const [level, setLevel] = useState<Cefr | 'all'>('all')
+  const progress = useLiveQuery(() => db.contentProgress.where('kind').equals('dictation').toArray(), [])
+  const map = new Map((progress ?? []).map((p) => [p.id, p]))
+  const sorted = [...LISTENING].sort((a, b) => LEVEL_DIFFICULTY[a.level] - LEVEL_DIFFICULTY[b.level])
+  const shown = sorted.filter((i) => level === 'all' || i.level === level)
+  return (
+    <>
+      <p className="mb-2 text-sm text-zinc-500">
+        Escucha frases de los audios y escríbelas. Verás qué palabras captaste y cuáles se te escaparon. {map.size} de {LISTENING.length} hechos.
+      </p>
+      <LevelFilter value={level} onChange={setLevel} levels={levelsIn(LISTENING)} />
+      <Card className="divide-y divide-zinc-100 py-0 dark:divide-zinc-800">
+        {shown.map((i) => {
+          const p = map.get(dictationId(i.id))
+          return (
+            <Row
+              key={i.id}
+              title={i.title}
+              sub={`${i.situation} · ${[...new Set(Object.values(i.speakers))].map((a) => ACCENT_LABEL[a] ?? a).join(' ')}`}
+              onClick={() => nav(`/dictation/${i.id}`)}
+              badges={
+                <>
+                  <Badge>{i.level}</Badge>
+                  {p ? <Badge tone={p.bestScore >= 0.8 ? 'green' : 'amber'}>{Math.round(p.bestScore * 100)}%</Badge> : <Badge tone="accent">Nuevo</Badge>}
+                </>
+              }
+            />
+          )
+        })}
+      </Card>
+    </>
+  )
+}
+
 export default function Library() {
   const [params, setParams] = useSearchParams()
   const tab = (TABS.find((t) => t.id === params.get('tab'))?.id ?? 'listening') as Tab
   return (
     <div className="py-3">
       <PageHeader title="Biblioteca" subtitle="Elige lo que quieras practicar" />
-      <div className="mb-4 grid grid-cols-5 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-900">
+      <div className="mb-4 grid grid-cols-3 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-900">
         {TABS.map((t) => (
           <button
             key={t.id}
             onClick={() => setParams({ tab: t.id }, { replace: true })}
             className={cx(
-              'rounded-lg py-1.5 text-[13px] font-medium',
+              'rounded-lg py-1.5 text-sm font-medium',
               tab === t.id ? 'bg-white shadow-sm dark:bg-zinc-800' : 'text-zinc-500',
             )}
           >
@@ -322,6 +360,7 @@ export default function Library() {
       {tab === 'grammar' && <GrammarList />}
       {tab === 'vocab' && <VocabList />}
       {tab === 'sounds' && <SoundList />}
+      {tab === 'dictation' && <DictationList />}
     </div>
   )
 }
